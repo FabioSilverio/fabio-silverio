@@ -1,14 +1,16 @@
 import { Link } from "react-router-dom";
-import { BlurText } from "../components/BlurText";
-import { Page } from "../components/Page";
+import { ShellFrame } from "../components/ShellFrame";
 
 export function NotFound() {
   return (
-    <Page>
-      <BlurText text="Página não encontrada." className="h1" />
-      <p className="lead">
-        Esse endereço não existe. <Link to="/" className="link">Voltar ao início</Link>
-      </p>
-    </Page>
+    <ShellFrame>
+      <section className="contact-section">
+        <p className="contact-kicker">404</p>
+        <h1 className="contact-heading">Página não encontrada.</h1>
+        <div className="contact-pills">
+          <Link to="/" className="pill-btn">Voltar ao início</Link>
+        </div>
+      </section>
+    </ShellFrame>
   );
 }

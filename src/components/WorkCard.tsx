@@ -1,26 +1,35 @@
-import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { areaLabel, type Work } from "../data/profile";
-import { Play, Stack } from "./Icons";
 
 const canHover = () => window.matchMedia("(hover: hover)").matches;
 
-/**
- * Card de trabalho. No desktop a prévia toca ao passar o mouse;
- * no celular toca quando o card está quase todo na tela.
- */
-export function WorkCard({ work, index = 0 }: { work: Work; index?: number }) {
+export function eyebrow(w: Work) {
+  if (w.area === "design") return "Carrossel";
+  if (w.id.startsWith("live-")) return "Vinheta";
+  if (w.area === "video") return "Reel";
+  return "Vídeo";
+}
+
+export function shortDesc(w: Work) {
+  const d = w.descricao && w.descricao !== w.titulo ? w.descricao : "";
+  if (!d) return areaLabel[w.area];
+  if (d.length <= 90) return d;
+  const cut = d.slice(0, 88);
+  return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
+/** Card do design, com os trabalhos reais. A prévia toca ao passar o mouse (ou ao aparecer, no celular). */
+export function WorkCard({ work, hidden }: { work: Work; hidden?: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!work.preview || canHover()) return;
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setPlaying(e.intersectionRatio > 0.7), { threshold: [0, 0.7, 1] });
+    const io = new IntersectionObserver(([e]) => setPlaying(e.intersectionRatio > 0.75), { threshold: [0, 0.75, 1] });
     io.observe(el);
     return () => io.disconnect();
   }, [work.preview]);
@@ -33,57 +42,23 @@ export function WorkCard({ work, index = 0 }: { work: Work; index?: number }) {
   }, [playing]);
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }}
-      transition={{ type: "spring", stiffness: 260, damping: 30, delay: Math.min(index, 8) * 0.04 }}
+    <Link
+      ref={ref}
+      to={`/trabalhos/${work.id}`}
+      className={`project-card${hidden ? " hidden-by-filter" : ""}`}
+      data-category={work.area}
+      onMouseEnter={() => work.preview && canHover() && setPlaying(true)}
+      onMouseLeave={() => canHover() && setPlaying(false)}
     >
-      <Link
-        ref={ref}
-        to={`/trabalhos/${work.id}`}
-        className="card"
-        onMouseEnter={() => work.preview && canHover() && setPlaying(true)}
-        onMouseLeave={() => canHover() && setPlaying(false)}
-      >
-        <motion.div className="card__media" whileTap={{ scale: 0.98 }}>
-          <motion.img
-            src={work.capa}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            initial={false}
-            animate={{ opacity: loaded ? 1 : 0, filter: loaded ? "blur(0px)" : "blur(10px)" }}
-            transition={{ duration: 0.5 }}
-            onLoad={() => setLoaded(true)}
-          />
-          {work.preview && (
-            <video
-              ref={video}
-              src={work.preview}
-              muted
-              loop
-              playsInline
-              preload="none"
-              style={{ opacity: playing ? 1 : 0 }}
-            />
-          )}
-          <span className="card__badge">
-            {work.tipo === "video" ? (
-              <>
-                <Play /> {work.duracao}
-              </>
-            ) : (
-              <>
-                <Stack /> {work.slides.length}
-              </>
-            )}
-          </span>
-        </motion.div>
-        <div className="card__title">{work.titulo}</div>
-        <div className="card__meta">{areaLabel[work.area]}</div>
-      </Link>
-    </motion.div>
+      <div className="card-eyebrow">{eyebrow(work)}</div>
+      <div className="card-frame" style={{ backgroundColor: "#202020" }}>
+        <img src={work.capa} alt={work.titulo} loading="lazy" decoding="async" />
+        {work.preview && (
+          <video ref={video} className="card-preview" src={work.preview} muted loop playsInline preload="none" data-on={playing} />
+        )}
+      </div>
+      <h3 className="card-title">{work.titulo}</h3>
+      <p className="card-desc">{shortDesc(work)}</p>
+    </Link>
   );
 }

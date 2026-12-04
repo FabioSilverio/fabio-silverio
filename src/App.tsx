@@ -1,135 +1,104 @@
 import { AnimatePresence, motion, useTransform } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Brand } from "./components/Brand";
 import { SidebarContent } from "./components/Sidebar";
-import { Splash } from "./components/Splash";
-import { ThemeToggle } from "./components/ThemeToggle";
 import { useDrawer } from "./hooks/useDrawer";
 import { useIsDesktop, useReducedMotion } from "./hooks/useMediaQuery";
-import { IntroContext } from "./lib/intro";
-import { Experience } from "./pages/Experience";
-import { ExperienceDetail } from "./pages/ExperienceDetail";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
-import { Works } from "./pages/Works";
 import { WorkDetail } from "./pages/WorkDetail";
 
 const INTRO_KEY = "intro-seen";
 
-function shouldIntro(path: string) {
-  if (path !== "/") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+function firstVisit() {
   try {
-    return !sessionStorage.getItem(INTRO_KEY);
+    const seen = sessionStorage.getItem(INTRO_KEY);
+    sessionStorage.setItem(INTRO_KEY, "1");
+    return !seen;
   } catch {
     return true;
   }
 }
+
+// avaliado uma vez por carregamento da página
+const FIRST_VISIT = typeof window !== "undefined" && window.location.pathname === "/" && firstVisit();
 
 export default function App() {
   const location = useLocation();
   const isDesktop = useIsDesktop();
   const reduced = useReducedMotion();
   const drawer = useDrawer(!isDesktop);
+  const [chatReady, setChatReady] = useState(false);
+  const [inside, setInside] = useState(false);
+  const started = useRef(false);
 
-  const [splash, setSplash] = useState(() => shouldIntro(location.pathname));
-  const [chat, setChat] = useState(!splash);
-  const wasIntro = useRef(splash);
-
-  // 1) abertura → 2) ícone voa para a sidebar → 3) no celular a gaveta
-  // aparece e desliza para a esquerda → 4) o chatbot começa a falar
+  // Entrada: o logo e o nome sobem; no celular a sidebar aparece e desliza
+  // para a esquerda; então o chatbot manda a primeira mensagem.
   useEffect(() => {
-    if (!splash) return;
-    try {
-      sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      /* sem armazenamento */
-    }
-    const t = window.setTimeout(() => setSplash(false), 1450);
-    return () => window.clearTimeout(t);
-  }, [splash]);
-
-  useEffect(() => {
-    if (splash || chat) return;
-    let cancelled = false;
-    const run = async () => {
-      await new Promise((r) => setTimeout(r, 450));
-      if (!isDesktop && wasIntro.current && !reduced) await drawer.peek();
-      if (!cancelled) setChat(true);
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
+    if (started.current) return;
+    started.current = true;
+    (async () => {
+      await new Promise((r) => setTimeout(r, 1100));
+      if (FIRST_VISIT && !isDesktop && !reduced) await drawer.peek();
+      setChatReady(true);
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [splash]);
+  }, []);
 
-  // fecha a gaveta ao trocar de página
   useEffect(() => {
     drawer.close();
+    if (!location.hash) window.scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
-  const intro = useMemo(() => ({ splash, ready: !splash, chat }), [splash, chat]);
-
-  // a página acompanha a gaveta: desliza um pouco, encolhe e escurece
-  const progress = useTransform(drawer.x, (v) => Math.min(1, Math.max(0, 1 + v / drawer.width.current)));
-  const stageTransform = useTransform(progress, (p) => (p < 0.001 ? "none" : `translate3d(${p * 56}px,0,0) scale(${1 - p * 0.05})`));
-  const stageRadius = useTransform(progress, (p) => p * 22);
-  const drawerShadow = useTransform(progress, (p) => (p < 0.001 ? "none" : "var(--shadow-lg)"));
+  const backdrop = useTransform(drawer.x, (v) => Math.min(1, Math.max(0, 1 + v / drawer.width.current)));
 
   return (
-    <IntroContext.Provider value={intro}>
-      <div className="app">
-        {isDesktop ? (
-          <aside className="sidebar--fixed" aria-label="Menu lateral">
-            <SidebarContent show={!splash} hideIcon={splash} flyIcon focusable />
-          </aside>
-        ) : (
-          <>
-            <motion.div
-              className="scrim"
-              style={{ opacity: progress, pointerEvents: drawer.open ? "auto" : "none" }}
-              onClick={drawer.close}
-              aria-hidden
-            />
-            <motion.aside
-              className="drawer"
-              style={{ x: drawer.x, boxShadow: drawerShadow }}
-              aria-label="Menu lateral"
-              aria-hidden={!drawer.open}
-              inert={!drawer.open}
-            >
-              <SidebarContent show onNavigate={drawer.close} />
-            </motion.aside>
-          </>
-        )}
+    <>
+      {!isDesktop && (
+        <>
+          <div className="mobile-topbar">
+            <Brand compact />
+            <button className="menu-toggle" aria-label="Abrir menu" onClick={() => (drawer.open ? drawer.close() : drawer.peekOpen())}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" y1="7" x2="20" y2="7"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="17" x2="20" y2="17"></line>
+              </svg>
+            </button>
+          </div>
+          <motion.div className="drawer-backdrop open" style={{ opacity: backdrop, pointerEvents: drawer.open ? "auto" : "none" }} onClick={drawer.close} aria-hidden />
+        </>
+      )}
 
-        <motion.div className="stage" style={isDesktop ? undefined : { transform: stageTransform, borderRadius: stageRadius, overflow: "clip" }}>
-          <div className="top-fade" aria-hidden />
-          {!isDesktop && (
-            <header className="m-header">
-              <Brand flyIcon={!splash} />
-              <ThemeToggle />
-            </header>
-          )}
-          <main className="main">
-            <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
-              <Routes location={location} key={location.pathname}>
-                <Route path="/" element={<Home />} />
-                <Route path="/trabalhos" element={<Works />} />
-                <Route path="/trabalhos/:id" element={<WorkDetail />} />
-                <Route path="/experiencia" element={<Experience />} />
-                <Route path="/experiencia/:slug" element={<ExperienceDetail />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </AnimatePresence>
-          </main>
+      <motion.aside
+        className="sidebar"
+        aria-label="Navegação principal"
+        style={isDesktop ? undefined : { x: drawer.x, transition: "none" }}
+        aria-hidden={!isDesktop && !drawer.open ? true : undefined}
+        inert={!isDesktop && !drawer.open}
+        onHoverStart={() => setInside(true)}
+        onHoverEnd={() => setInside(false)}
+      >
+        <SidebarContent onNavigate={isDesktop ? undefined : drawer.close} focusable={isDesktop} inside={inside} />
+      </motion.aside>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.25 } }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+        >
+          <Routes location={location}>
+            <Route path="/" element={<Home chatReady={chatReady} />} />
+            <Route path="/trabalhos" element={<Navigate to="/#trabalhos" replace />} />
+            <Route path="/trabalhos/:id" element={<WorkDetail />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </motion.div>
-
-        <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
-      </div>
-    </IntroContext.Provider>
+      </AnimatePresence>
+    </>
   );
 }

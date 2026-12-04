@@ -1,10 +1,9 @@
 import { animate, motion, useMotionValue, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { BlurText } from "../components/BlurText";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "../components/Icons";
-import { Page } from "../components/Page";
-import { areaLabel, works, type Work } from "../data/profile";
+import { ShellFrame } from "../components/ShellFrame";
+import { eyebrow } from "../components/WorkCard";
+import { areaLabel, works } from "../data/profile";
 import { NotFound } from "./NotFound";
 
 function Carousel({ slides, title }: { slides: string[]; title: string }) {
@@ -21,11 +20,11 @@ function Carousel({ slides, title }: { slides: string[]; title: string }) {
 
   useEffect(() => {
     const onResize = () => x.set(-i * width());
-    window.addEventListener("resize", onResize);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") go(i + 1);
       if (e.key === "ArrowLeft") go(i - 1);
     };
+    window.addEventListener("resize", onResize);
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("resize", onResize);
@@ -42,101 +41,82 @@ function Carousel({ slides, title }: { slides: string[]; title: string }) {
   };
 
   return (
-    <div className="carousel" data-swipe-ignore>
-      <div className="carousel__viewport" ref={view}>
-        <motion.div
-          className="carousel__track"
-          style={{ x }}
-          drag="x"
-          dragConstraints={{ left: -(slides.length - 1) * width(), right: 0 }}
-          dragElastic={0.12}
-          dragMomentum={false}
-          onDragEnd={onDragEnd}
-        >
+    <div className="detail-carousel" data-swipe-ignore>
+      <div className="detail-frame detail-frame--slides" ref={view}>
+        <motion.div className="detail-track" style={{ x }} drag="x" dragConstraints={{ left: -(slides.length - 1) * width(), right: 0 }} dragElastic={0.12} dragMomentum={false} onDragEnd={onDragEnd}>
           {slides.map((s, n) => (
-            <div className="carousel__slide" key={s}>
-              <img src={s} alt={`${title}, slide ${n + 1} de ${slides.length}`} loading={n < 2 ? "eager" : "lazy"} draggable={false} />
+            <div className="detail-slide" key={s}>
+              <img src={s} alt={`${title}, slide ${n + 1} de ${slides.length}`} draggable={false} loading={n < 2 ? "eager" : "lazy"} />
             </div>
           ))}
         </motion.div>
       </div>
-      <div className="carousel__bar">
-        <div className="dots" aria-hidden>
+      <div className="detail-bar">
+        <div className="detail-dots" aria-hidden>
           {slides.map((s, n) => (
-            <motion.span key={s} className="dot" data-on={n === i} animate={{ width: n === i ? 18 : 6 }} transition={{ type: "spring", stiffness: 500, damping: 34 }} />
+            <motion.span key={s} data-on={n === i} animate={{ width: n === i ? 18 : 6 }} transition={{ type: "spring", stiffness: 500, damping: 34 }} />
           ))}
         </div>
-        <span className="faint" style={{ fontSize: 13, fontVariantNumeric: "tabular-nums" }}>
-          {i + 1} / {slides.length}
-        </span>
-        <div className="arrows">
-          <motion.button className="icon-btn" whileTap={{ scale: 0.88 }} onClick={() => go(i - 1)} disabled={i === 0} aria-label="Slide anterior" style={{ opacity: i === 0 ? 0.35 : 1 }}>
-            <ChevronLeft size={16} />
-          </motion.button>
-          <motion.button className="icon-btn" whileTap={{ scale: 0.88 }} onClick={() => go(i + 1)} disabled={i === slides.length - 1} aria-label="Próximo slide" style={{ opacity: i === slides.length - 1 ? 0.35 : 1 }}>
-            <ChevronRight size={16} />
-          </motion.button>
+        <div className="detail-arrows">
+          <button className="chat-close" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Slide anterior">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span className="count-mono">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+          <button className="chat-close" onClick={() => go(i + 1)} disabled={i === slides.length - 1} aria-label="Próximo slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function Pager({ work }: { work: Work }) {
-  const idx = works.findIndex((w) => w.id === work.id);
-  const prev = works[(idx - 1 + works.length) % works.length];
-  const next = works[(idx + 1) % works.length];
-  return (
-    <nav className="pager" aria-label="Outros trabalhos">
-      <Link to={`/trabalhos/${prev.id}`}>
-        <small>← Anterior</small>
-        <span>{prev.titulo}</span>
-      </Link>
-      <Link to={`/trabalhos/${next.id}`}>
-        <small>Próximo →</small>
-        <span>{next.titulo}</span>
-      </Link>
-    </nav>
-  );
-}
-
 export function WorkDetail() {
   const { id } = useParams();
-  const work = works.find((w) => w.id === id);
+  const idx = works.findIndex((w) => w.id === id);
+  const work = works[idx];
   if (!work) return <NotFound />;
+  const prev = works[(idx - 1 + works.length) % works.length];
+  const next = works[(idx + 1) % works.length];
 
   return (
-    <Page>
-      <div className="crumb">
-        <Link to="/trabalhos">Trabalhos</Link>
-        <span>/</span>
-        <Link to={`/trabalhos?area=${work.area}`}>{areaLabel[work.area]}</Link>
-      </div>
-      <BlurText text={work.titulo} className="h1" />
-      {work.descricao && work.descricao !== work.titulo && (
-        <motion.p className="lead" initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.25, duration: 0.6 }}>
-          {work.descricao}
-        </motion.p>
-      )}
+    <ShellFrame>
+      <section className="project-section detail">
+        <div className="card-eyebrow">
+          {eyebrow(work)} · {areaLabel[work.area]}
+          {work.duracao ? ` · ${work.duracao}` : ""}
+        </div>
+        <h1 className="section-heading detail-title">{work.titulo}</h1>
+        <div className="section-rule"></div>
 
-      <motion.div initial={{ opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 160, damping: 24, delay: 0.15 }}>
         {work.tipo === "video" && work.player ? (
-          <div className="player">
+          <div className="detail-frame">
             <video src={work.player} poster={work.capa} controls playsInline preload="metadata" />
           </div>
         ) : (
           <Carousel slides={work.slides} title={work.titulo} />
         )}
-      </motion.div>
 
-      {work.link && (
-        <div className="actions">
-          <a className="btn" href={work.link} target="_blank" rel="noopener noreferrer">
-            Ver no Instagram <ArrowUpRight />
-          </a>
+        {work.descricao && work.descricao !== work.titulo && <p className="contact-line detail-desc">{work.descricao}</p>}
+
+        <div className="exp-links detail-links">
+          {work.link && (
+            <a href={work.link} target="_blank" rel="noopener noreferrer" className="exp-badge">VER NO INSTAGRAM ↗</a>
+          )}
+          <Link to={`/?area=${work.area}#${work.area === "ai" ? "ai-training" : "trabalhos"}`} className="exp-badge">MAIS DE {areaLabel[work.area].toUpperCase()}</Link>
         </div>
-      )}
-      <Pager work={work} />
-    </Page>
+
+        <nav className="detail-pager" aria-label="Outros trabalhos">
+          <Link to={`/trabalhos/${prev.id}`} className="project-card">
+            <div className="card-eyebrow">Anterior</div>
+            <h3 className="card-title">{prev.titulo}</h3>
+          </Link>
+          <Link to={`/trabalhos/${next.id}`} className="project-card detail-pager__next">
+            <div className="card-eyebrow">Próximo</div>
+            <h3 className="card-title">{next.titulo}</h3>
+          </Link>
+        </nav>
+      </section>
+    </ShellFrame>
   );
 }

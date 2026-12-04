@@ -12,5 +12,5 @@ export function useMediaQuery(query: string) {
   );
 }
 
-export const useIsDesktop = () => useMediaQuery("(min-width: 900px)");
+export const useIsDesktop = () => useMediaQuery("(min-width: 961px)");
 export const useReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)");

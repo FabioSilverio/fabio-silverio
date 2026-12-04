@@ -1,7 +1,7 @@
 import { animate, useMotionValue } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const drawerWidth = () => Math.min(320, window.innerWidth * 0.84);
+const drawerWidth = () => 224; // --sidebar-w do design
 
 /**
  * Gaveta lateral do celular controlada por gesto:
@@ -138,5 +138,7 @@ export function useDrawer(enabled: boolean) {
     await settle(false);
   }, [settle]);
 
-  return { x, open, close, peek, width };
+  const peekOpen = useCallback(() => settle(true), [settle]);
+
+  return { x, open, close, peek, peekOpen, width };
 }

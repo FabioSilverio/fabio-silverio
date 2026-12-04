@@ -2,89 +2,77 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useScrolled } from "../hooks/useScrolled";
-import { profile } from "../data/profile";
-import { ChevronLeft } from "./Icons";
-
-const backTarget = (path: string) => {
-  if (/^\/trabalhos\/.+/.test(path)) return "/trabalhos";
-  if (/^\/experiencia\/.+/.test(path)) return "/experiencia";
-  return null;
-};
 
 const t = { type: "spring", stiffness: 380, damping: 32 } as const;
 
 /**
- * Nome no topo da sidebar. Numa página interna, ao rolar, o nome se
- * desfaz em desfoque e vira uma seta de voltar; passando o mouse,
- * o nome volta em cinza (o efeito do vídeo de referência).
+ * Marca da sidebar. Numa página de trabalho, ao rolar, o nome se desfaz
+ * em desfoque e o avatar vira a seta de voltar; passando o mouse o nome
+ * volta apagado (o efeito do vídeo do Benji Taylor).
  */
-export function Brand({ flyIcon, onNavigate }: { flyIcon?: boolean; onNavigate?: () => void }) {
+export function Brand({ compact, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const parent = backTarget(pathname);
+  const isDetail = pathname.startsWith("/trabalhos/");
   const scrolled = useScrolled(56);
   const [hover, setHover] = useState(false);
-  const collapsed = !!parent && scrolled;
+  const collapsed = isDetail && scrolled;
   const showName = !collapsed || hover;
 
-  const go = () => {
-    navigate(collapsed && parent ? parent : "/");
+  const go = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (collapsed) navigate("/#trabalhos");
+    else {
+      navigate("/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     onNavigate?.();
   };
 
-  const icon = {
-    opacity: collapsed ? 0 : 1,
-    scale: collapsed ? 0.5 : 1,
-    filter: collapsed ? "blur(4px)" : "blur(0px)",
-  };
-
   return (
-    <motion.button
-      type="button"
-      className="brand"
+    <motion.a
+      href="/"
+      className="sidebar-brand"
       onClick={go}
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
-      whileTap={{ scale: 0.97 }}
-      aria-label={collapsed ? "Voltar" : "Início"}
+      aria-label={collapsed ? "Voltar aos trabalhos" : "Início"}
     >
-      <span className="brand__slot">
-        {flyIcon !== false && (
-          <motion.img
-            layoutId={flyIcon ? "brand-icon" : undefined}
-            className="brand__icon"
-            src="/img/icone-128.png"
-            alt=""
-            animate={icon}
-            transition={t}
-          />
-        )}
-        <motion.span
-          className="brand__chev"
+      <span className="brand-slot">
+        <motion.img
+          src="/img/icone-128.png"
+          alt="Fabio Silverio"
+          className="avatar-img"
           initial={false}
           animate={{
-            opacity: collapsed ? 1 : 0,
-            scale: collapsed ? 1 : 0.5,
-            x: collapsed && hover ? -2 : 0,
-            filter: collapsed ? "blur(0px)" : "blur(4px)",
+            opacity: collapsed ? 0 : 1,
+            scale: collapsed ? 0.5 : 1,
+            // mantém o tratamento do design (grayscale + contraste) junto com o desfoque
+            filter: collapsed ? "grayscale(100%) contrast(1.2) blur(4px)" : "grayscale(100%) contrast(1.2) blur(0px)",
           }}
           transition={t}
+        />
+        <motion.span
+          className="brand-chev"
+          initial={false}
+          animate={{ opacity: collapsed ? 1 : 0, scale: collapsed ? 1 : 0.5, x: collapsed && hover ? -2 : 0, filter: collapsed ? "blur(0px)" : "blur(4px)" }}
+          transition={t}
+          aria-hidden
         >
-          <ChevronLeft />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
         </motion.span>
       </span>
-      <motion.span
-        className="brand__name"
+      <motion.div
+        className="sidebar-brand-text"
         initial={false}
-        animate={{
-          opacity: showName ? (collapsed ? 0.5 : 1) : 0,
-          x: showName ? 0 : -6,
-          filter: showName ? "blur(0px)" : "blur(5px)",
-        }}
+        animate={{ opacity: showName ? (collapsed ? 0.5 : 1) : 0, x: showName ? 0 : -6, filter: showName ? "blur(0px)" : "blur(5px)" }}
         transition={t}
       >
-        {profile.name}
-      </motion.span>
-    </motion.button>
+        <span className="sidebar-brand-name">Fabio Silverio</span>
+        {!compact && <span className="sidebar-brand-role">Design · Vídeo · IA</span>}
+      </motion.div>
+    </motion.a>
   );
 }

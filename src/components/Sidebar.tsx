@@ -1,173 +1,93 @@
-import { LayoutGroup, motion } from "motion/react";
-import { useId, useState } from "react";
+import { motion } from "motion/react";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useScrolled } from "../hooks/useScrolled";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { areaLabel, experiences, profile, works, type Area } from "../data/profile";
-import { blurIn, stagger } from "../lib/motion";
+import { works, type Area } from "../data/profile";
 import { Brand } from "./Brand";
-import { Clock } from "./Clock";
-import { ArrowUpRight } from "./Icons";
-import { ThemeToggle } from "./ThemeToggle";
 
-type Item = { key: string; to: string; label: string; meta?: string; sub?: boolean; external?: boolean };
+const count = (a: Area) => String(works.filter((w) => w.area === a).length).padStart(2, "0");
 
-const count = (a?: Area) => String(works.filter((w) => !a || w.area === a).length);
+type Item = { key: string; label: string; hash: string; area?: Area; count?: string };
 
-const groups: { label: string; items: Item[] }[] = [
-  {
-    label: "Navegar",
-    items: [
-      { key: "home", to: "/", label: "Início" },
-      { key: "works", to: "/trabalhos", label: "Trabalhos", meta: count() },
-      { key: "w-video", to: "/trabalhos?area=video", label: areaLabel.video, meta: count("video"), sub: true },
-      { key: "w-design", to: "/trabalhos?area=design", label: areaLabel.design, meta: count("design"), sub: true },
-      { key: "w-ai", to: "/trabalhos?area=ai", label: areaLabel.ai, meta: count("ai"), sub: true },
-    ],
-  },
-  {
-    label: "Experiência",
-    items: [
-      { key: "xp", to: "/experiencia", label: "Currículo" },
-      ...experiences.slice(0, 3).map((e) => ({ key: `xp-${e.slug}`, to: `/experiencia/${e.slug}`, label: e.company, sub: true })),
-    ],
-  },
-  {
-    label: "Contato",
-    items: [{ key: "ig", to: profile.instagram, label: `Instagram`, meta: profile.instagramHandle, external: true }],
-  },
+const items: Item[] = [
+  { key: "inicio", label: "Início", hash: "" },
+  { key: "chatbot", label: "Assistente IA", hash: "chatbot" },
+  { key: "video", label: "Edição de Vídeo", hash: "trabalhos", area: "video", count: count("video") },
+  { key: "design", label: "Design", hash: "trabalhos", area: "design", count: count("design") },
+  { key: "ai", label: "AI Training", hash: "ai-training", area: "ai", count: count("ai") },
+  { key: "experiencia", label: "Experiência", hash: "experiencia" },
+  { key: "contato", label: "Contato", hash: "contato" },
 ];
 
-function useActiveKey() {
-  const { pathname } = useLocation();
-  const [params] = useSearchParams();
-  if (pathname === "/") return "home";
-  if (pathname.startsWith("/trabalhos")) {
-    const id = pathname.split("/")[2];
-    const area = id ? works.find((w) => w.id === id)?.area : params.get("area");
-    return area ? `w-${area}` : "works";
-  }
-  if (pathname.startsWith("/experiencia")) {
-    const slug = pathname.split("/")[2];
-    return slug && experiences.slice(0, 3).some((e) => e.slug === slug) ? `xp-${slug}` : "xp";
-  }
-  return "";
-}
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="7" y1="17" x2="17" y2="7"></line>
+    <polyline points="7 7 17 7 17 17"></polyline>
+  </svg>
+);
 
-type Props = {
-  /** anima a entrada em cascata quando true */
-  show: boolean;
-  /** o ícone ainda está na abertura: não renderiza aqui */
-  hideIcon?: boolean;
-  /** o ícone desta instância recebe o voo da abertura */
-  flyIcon?: boolean;
-  onNavigate?: () => void;
-  /** sidebar fixa do desktop: entra em modo foco nas páginas internas */
-  focusable?: boolean;
-};
+type Props = { onNavigate?: () => void; focusable?: boolean; inside?: boolean };
 
-export function SidebarContent({ show, hideIcon, flyIcon, onNavigate, focusable }: Props) {
-  const active = useActiveKey();
-  const { pathname } = useLocation();
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [inside, setInside] = useState(false);
-  const group = useId();
+export function SidebarContent({ onNavigate, focusable, inside }: Props) {
+  const navigate = useNavigate();
+  const { pathname, search: currentSearch } = useLocation();
+  const [active, setActive] = useState("inicio");
   const scrolled = useScrolled(56);
-  const isDetail = /^\/(trabalhos|experiencia)\/.+/.test(pathname);
-  // modo foco (como no vídeo de referência): rolando uma página interna,
-  // a navegação some em desfoque e sobra só a seta de voltar
-  const focus = !!focusable && isDetail && scrolled && !inside;
+
+  // modo foco: numa página de trabalho, ao rolar, a navegação some em
+  // desfoque e sobra só a seta de voltar; volta ao passar o mouse
+  const focus = !!focusable && pathname.startsWith("/trabalhos/") && scrolled && !inside;
   const fade = {
+    initial: false,
     animate: { opacity: focus ? 0 : 1, x: focus ? -8 : 0, filter: focus ? "blur(6px)" : "blur(0px)" },
     transition: { type: "spring" as const, stiffness: 300, damping: 32 },
     style: { pointerEvents: focus ? ("none" as const) : undefined },
   };
 
+  const go = (it: Item) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setActive(it.key);
+    const search = it.area ? `?area=${it.area}` : it.key === "inicio" || pathname !== "/" ? "" : currentSearch;
+    navigate({ pathname: "/", search, hash: it.hash ? `#${it.hash}` : "" });
+    if (!it.hash) window.scrollTo({ top: 0, behavior: "smooth" });
+    onNavigate?.();
+  };
+
   return (
-    <motion.div
-      className="sidebar"
-      variants={stagger(0.035, 0.05)}
-      initial="hidden"
-      animate={show ? "show" : "hidden"}
-      onHoverStart={() => setInside(true)}
-      onHoverEnd={() => setInside(false)}
-    >
-      <motion.div variants={blurIn}>
-        <Brand flyIcon={hideIcon ? false : flyIcon} onNavigate={onNavigate} />
-      </motion.div>
-
-      <LayoutGroup id={group}>
+    <>
+      <div className="sidebar-top">
+        <Brand onNavigate={onNavigate} />
         <motion.div {...fade}>
-        <nav aria-label="Principal" onMouseLeave={() => setHovered(null)} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {groups.map((g) => (
-            <motion.div key={g.label} className="nav" variants={stagger(0.03)}>
-              <motion.div className="nav__label" variants={blurIn}>
-                {g.label}
-              </motion.div>
-              {g.items.map((it) => {
-                const isActive = active === it.key;
-                const inner = (
-                  <>
-                    {isActive && (
-                      <motion.span layoutId="nav-active" className="nav__pill nav__pill--active" transition={{ type: "spring", stiffness: 500, damping: 40 }} />
-                    )}
-                    {hovered === it.key && !isActive && (
-                      <motion.span
-                        layoutId="nav-hover"
-                        className="nav__pill"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                      />
-                    )}
-                    <span className="nav__text">{it.label}</span>
-                    {it.meta && <span className="nav__meta nav__text">{it.meta}</span>}
-                    {it.external && <span className="nav__meta nav__text" style={{ display: "grid" }}><ArrowUpRight size={12} /></span>}
-                  </>
-                );
-                const common = {
-                  className: `nav__item${it.sub ? " nav__item--sub" : ""}`,
-                  "data-active": isActive,
-                  onMouseEnter: () => setHovered(it.key),
-                  onFocus: () => setHovered(it.key),
-                };
-                return (
-                  <motion.div key={it.key} variants={blurIn}>
-                    {it.external ? (
-                      <a {...common} href={it.to} target="_blank" rel="noopener noreferrer" aria-label={`${it.label} ${it.meta ?? ""}`}>
-                        {inner}
-                      </a>
-                    ) : (
-                      <Link {...common} to={it.to} onClick={onNavigate} aria-current={isActive ? "page" : undefined}>
-                        {inner}
-                      </Link>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          ))}
-        </nav>
+          <div className="sidebar-section-label">Portfólio</div>
+          <nav className="sidebar-nav">
+            {items.map((it) => (
+              <a
+                key={it.key}
+                href={`/${it.area ? `?area=${it.area}` : ""}${it.hash ? `#${it.hash}` : ""}`}
+                className={`sidebar-link${active === it.key && pathname === "/" ? " active" : ""}`}
+                onClick={go(it)}
+              >
+                {it.label} {it.count && <span className="count">{it.count}</span>}
+              </a>
+            ))}
+          </nav>
         </motion.div>
-      </LayoutGroup>
-
-      <motion.div variants={blurIn} style={{ marginTop: "auto" }}>
-      <motion.div className="sidebar__foot" {...fade}>
-        <div className="sidebar__row">
-          <span>
-            {profile.role}
-            <br />
-            <span className="faint">{profile.company}</span>
-          </span>
-        </div>
-        <div className="sidebar__row">
-          <span className="faint" style={{ display: "inline-flex", gap: 6 }}>
-            Paraná <Clock timeZone={profile.timeZone} />
-          </span>
-          <ThemeToggle />
-        </div>
+      </div>
+      <motion.div className="sidebar-bottom" {...fade}>
+        <div className="sidebar-section-label">Links</div>
+        <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+          <span>pandoratecnologia.com.br</span>
+          <Arrow />
+        </a>
+        <a href="https://instagram.com/pandoratecnologia" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+          <span>@pandoratecnologia</span>
+          <Arrow />
+        </a>
+        <a href="https://instagram.com/faaretz" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+          <span>@faaretz</span>
+          <Arrow />
+        </a>
       </motion.div>
-      </motion.div>
-    </motion.div>
+    </>
   );
 }
