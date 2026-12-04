@@ -259,7 +259,7 @@
 }
 
 .count-mono {
-  font-family: 'Roboto Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   color: #666666;
 }
