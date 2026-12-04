@@ -16,12 +16,16 @@ export function Brand({ compact, onNavigate }: { compact?: boolean; onNavigate?:
   const isDetail = pathname.startsWith("/trabalhos/");
   const scrolled = useScrolled(56);
   const [hover, setHover] = useState(false);
-  const collapsed = isDetail && scrolled;
+  // página de trabalho: vira seta de voltar. No celular (barra do topo),
+  // também na home: vira seta para cima e leva de volta ao topo.
+  const collapsed = scrolled && (isDetail || !!compact);
+  const toTop = collapsed && !isDetail;
   const showName = !collapsed || hover;
 
   const go = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (collapsed) navigate("/#trabalhos");
+    if (toTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (collapsed) navigate("/#trabalhos");
     else {
       navigate("/");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -36,7 +40,7 @@ export function Brand({ compact, onNavigate }: { compact?: boolean; onNavigate?:
       onClick={go}
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
-      aria-label={collapsed ? "Voltar aos trabalhos" : "Início"}
+      aria-label={toTop ? "Voltar ao topo" : collapsed ? "Voltar aos trabalhos" : "Início"}
     >
       <span className="brand-slot">
         <motion.img
@@ -55,7 +59,13 @@ export function Brand({ compact, onNavigate }: { compact?: boolean; onNavigate?:
         <motion.span
           className="brand-chev"
           initial={false}
-          animate={{ opacity: collapsed ? 1 : 0, scale: collapsed ? 1 : 0.5, x: collapsed && hover ? -2 : 0, filter: collapsed ? "blur(0px)" : "blur(4px)" }}
+          animate={{
+            opacity: collapsed ? 1 : 0,
+            scale: collapsed ? 1 : 0.5,
+            rotate: toTop ? 90 : 0,
+            x: collapsed && hover && !toTop ? -2 : 0,
+            filter: collapsed ? "blur(0px)" : "blur(4px)",
+          }}
           transition={t}
           aria-hidden
         >
