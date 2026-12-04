@@ -308,3 +308,8 @@
     gap: 20px;
   }
 }
+
+/* anel do logo: a metade de trás passa por trás da bola */
+.logo-orbit-svg--back {
+  z-index: 1;
+}

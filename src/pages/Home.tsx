@@ -43,9 +43,28 @@ export function Home({ chatReady }: { chatReady: boolean }) {
       {/* Logo Zone */}
       <section className="logo-zone" aria-label="Logo Fabio Silverio">
         <div className="logo-stage">
+          {/* metade de trás do anel: fica atrás da bola */}
+          <svg className="logo-orbit-svg logo-orbit-svg--back" viewBox="0 0 306 306" aria-hidden="true">
+            <defs>
+              <clipPath id="orbit-back-half">
+                <rect x="-100" y="-200" width="506" height="353" transform="rotate(-24 153 153)" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#orbit-back-half)">
+              <ellipse className="orbit-path" cx="153" cy="153" rx="142" ry="52" transform="rotate(-24 153 153)"></ellipse>
+            </g>
+          </svg>
           <img src="/img/icone.png" alt="Logo iridescente Fabio Silverio" className="logo-orb" />
+          {/* metade da frente do anel: passa por cima da bola */}
           <svg className="logo-orbit-svg" viewBox="0 0 306 306" aria-hidden="true">
-            <ellipse className="orbit-path" cx="153" cy="153" rx="142" ry="52" transform="rotate(-24 153 153)"></ellipse>
+            <defs>
+              <clipPath id="orbit-front-half">
+                <rect x="-100" y="153" width="506" height="353" transform="rotate(-24 153 153)" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#orbit-front-half)">
+              <ellipse className="orbit-path" cx="153" cy="153" rx="142" ry="52" transform="rotate(-24 153 153)"></ellipse>
+            </g>
             <path className="orbit-sparkle" d="M266 64 L269 73 L278 76 L269 79 L266 88 L263 79 L254 76 L263 73 Z"></path>
           </svg>
         </div>
