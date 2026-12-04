@@ -1,0 +1,6 @@
+{
+  "rewrites": [{ "source": "/((?!midia/|img/|assets/|og.jpg).*)", "destination": "/index.html" }],
+  "headers": [
+    { "source": "/midia/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
