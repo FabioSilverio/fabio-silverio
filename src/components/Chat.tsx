@@ -67,9 +67,9 @@ function Bubble({ msg, onDone }: { msg: Msg; onDone: (id: number) => void }) {
 }
 
 const quick = [
-  { label: "O QUE EU FAÇO", ask: "O que o Fabio faz?" },
+  { label: "CURRÍCULO", ask: "Qual é o currículo do Fabio?" },
   { label: "PANDORA TECNOLOGIA", ask: "Me fale sobre a Pandora Tecnologia" },
-  { label: "FABIOSOFIAS", ask: "O que é o fabiosofias?" },
+  { label: "BEHANCE", ask: "Quais projetos fez no Behance com o Victor Felipe?" },
   { label: "CONTATO", ask: "Como entrar em contato?" },
 ];
 
@@ -159,7 +159,7 @@ export function ChatZone({ start }: { start: boolean }) {
           <input
             type="text"
             className="chat-input"
-            placeholder="Pergunte sobre meus projetos, IA ou experiência..."
+            placeholder="Pergunte sobre meu currículo, Behance, IA..."
             autoComplete="off"
             enterKeyHint="send"
             aria-label="Sua pergunta"

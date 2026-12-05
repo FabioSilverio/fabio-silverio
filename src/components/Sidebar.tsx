@@ -2,20 +2,23 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useScrolled } from "../hooks/useScrolled";
-import { works, type Area } from "../data/profile";
+import { cvTotal, works, type Area } from "../data/profile";
 import { Brand } from "./Brand";
 
-const count = (a: Area) => String(works.filter((w) => w.area === a).length).padStart(2, "0");
+// "Design" inclui os projetos do Behance, como o filtro da home
+const count = (a: Area) => String(works.filter((w) => w.area === a || (a === "design" && w.area === "behance")).length).padStart(2, "0");
 
 type Item = { key: string; label: string; hash: string; area?: Area; count?: string };
 
 const items: Item[] = [
   { key: "inicio", label: "Início", hash: "" },
   { key: "chatbot", label: "Assistente IA", hash: "chatbot" },
+  { key: "curriculo", label: "Currículo", hash: "curriculo", count: String(cvTotal).padStart(2, "0") },
   { key: "video", label: "Edição de Vídeo", hash: "trabalhos", area: "video", count: count("video") },
   { key: "design", label: "Design", hash: "trabalhos", area: "design", count: count("design") },
+  { key: "behance", label: "Behance", hash: "behance", area: "behance", count: count("behance") },
   { key: "ai", label: "AI Training", hash: "ai-training", area: "ai", count: count("ai") },
-  { key: "experiencia", label: "Experiência", hash: "experiencia" },
+  { key: "pandora", label: "Pandora Tecnologia", hash: "pandora" },
   { key: "contato", label: "Contato", hash: "contato" },
 ];
 
@@ -75,6 +78,10 @@ export function SidebarContent({ onNavigate, focusable, inside }: Props) {
       </div>
       <motion.div className="sidebar-bottom" {...fade}>
         <div className="sidebar-section-label">Links</div>
+        <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+          <span>behance.net/fasilverio</span>
+          <Arrow />
+        </a>
         <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="sidebar-external">
           <span>pandoratecnologia.com.br</span>
           <Arrow />

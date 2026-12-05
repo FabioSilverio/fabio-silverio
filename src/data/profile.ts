@@ -1,13 +1,14 @@
+import { behanceWorks } from "./behance";
 import worksJson from "./works.json";
 
-export type Area = "video" | "design" | "ai";
+export type Area = "video" | "design" | "behance" | "ai";
 
 export type Work = {
   id: string;
   area: Area;
   titulo: string;
   descricao: string;
-  tipo: "video" | "galeria";
+  tipo: "video" | "galeria" | "behance";
   capa: string;
   preview?: string;
   player?: string;
@@ -16,17 +17,24 @@ export type Work = {
   link?: string;
   ordem: number;
   rascunho: boolean;
+  /** só nos projetos do Behance */
+  eyebrow?: string;
+  colab?: string;
+  texto?: string;
+  nota?: string;
+  embeds?: string[];
 };
 
-const areaOrder: Record<Area, number> = { video: 0, design: 1, ai: 2 };
+const areaOrder: Record<Area, number> = { video: 0, design: 1, behance: 2, ai: 3 };
 
-export const works: Work[] = (worksJson as Work[])
+export const works: Work[] = [...(worksJson as Work[]), ...behanceWorks]
   .filter((w) => !w.rascunho)
   .sort((a, b) => areaOrder[a.area] - areaOrder[b.area] || a.ordem - b.ordem);
 
 export const areaLabel: Record<Area, string> = {
   video: "Edição de vídeo",
   design: "Design",
+  behance: "Behance",
   ai: "AI Training",
 };
 
@@ -142,3 +150,70 @@ export const experiences: Experience[] = [
     tags: ["AI training", "IA generativa", "Remotion", "ElevenLabs"],
   },
 ];
+
+// Currículo (seção da home). Sem descrição inventada: só o que veio do currículo do Fabio.
+export type CvRow = {
+  periodo: string;
+  atual?: boolean;
+  cargo: string;
+  org: string;
+  desc?: string;
+  badges?: { label: string; href?: string }[];
+};
+
+export const cvExperiencia: CvRow[] = [
+  {
+    periodo: "● ATUAL",
+    atual: true,
+    cargo: "Head de Marketing e Design",
+    org: "Pandora Tecnologia · Apucarana, PR",
+    desc: "Marketing e design da Pandora Tecnologia, empresa de sistemas fiscais e PDV em Apucarana.",
+    badges: [
+      { label: "pandoratecnologia.com.br ↗", href: "https://pandoratecnologia.com.br" },
+      { label: "@pandoratecnologia ↗", href: "https://instagram.com/pandoratecnologia" },
+    ],
+  },
+  {
+    periodo: "DESDE 2022",
+    cargo: "Diretor de Marketing e Design",
+    org: "MAB Fortuna Máquinas",
+    desc: "Entrei em 2022 como Designer e cheguei a Diretor de Marketing e Design.",
+    badges: [{ label: "MARKETING" }, { label: "DESIGN" }],
+  },
+  { periodo: "AGÊNCIA", cargo: "Designer", org: "Agência Doors · Londrina, PR" },
+  { periodo: "2020 — 2022", cargo: "Designer Jr.", org: "Agência Marcão Kareca" },
+  {
+    periodo: "2019 — 2020",
+    cargo: "Redator e Editor de Vídeo",
+    org: "Tribuna do Norte / TNonline · Apucarana, PR",
+    desc: "Redigia notícias para o site e para o jornal impresso e editava os vídeos das reportagens para o site.",
+    badges: [{ label: "REDAÇÃO" }, { label: "EDIÇÃO DE VÍDEO" }],
+  },
+  {
+    periodo: "2017 — 2019",
+    cargo: "Redator/Jornalista (estágio)",
+    org: "Rede Massa – TV Tibagi",
+    desc: "Estágio de 1 ano como Redator/Jornalista.",
+  },
+  {
+    periodo: "2014 — 2017",
+    cargo: "Assistente de Marketing",
+    org: "Commanders Uniformes",
+    desc: "Auxiliava no setor de publicidade e propaganda, ajudando no design gráfico.",
+  },
+];
+
+export type CvCard = { status: string; titulo: string; lugar: string; badges: string[] };
+
+export const cvFormacao: CvCard[] = [
+  { status: "● CURSANDO", titulo: "Design Gráfico", lugar: "UniFil · Londrina, PR", badges: ["GRADUAÇÃO"] },
+  { status: "COMPLETO", titulo: "Jornalismo", lugar: "Unopar · Londrina, PR", badges: ["GRADUAÇÃO"] },
+  { status: "2014", titulo: "Ensino Médio", lugar: "Colégio Mater Dei", badges: ["CONCLUÍDO"] },
+];
+
+export const cvCursos: CvCard[] = [
+  { status: "CERTIFICAÇÃO", titulo: "Inglês Avançado", lugar: "Certificação CNA / Cambridge", badges: ["CNA", "CAMBRIDGE"] },
+  { status: "CURSO INTENSIVO", titulo: "Especialização em Marketing Digital", lugar: "USP — Universidade de São Paulo", badges: ["USP", "MARKETING DIGITAL"] },
+];
+
+export const cvTotal = cvExperiencia.length + cvFormacao.length + cvCursos.length;

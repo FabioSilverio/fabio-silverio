@@ -71,6 +71,32 @@ function Carousel({ slides, title }: { slides: string[]; title: string }) {
   );
 }
 
+/** Projeto do Behance: as imagens empilhadas, como no Behance, entrando ao rolar. */
+function Stack({ slides, embeds, title }: { slides: string[]; embeds?: string[]; title: string }) {
+  return (
+    <div className="detail-stack">
+      {slides.map((s, n) => (
+        <motion.img
+          key={s}
+          src={s}
+          alt={`${title}, imagem ${n + 1} de ${slides.length}`}
+          loading={n < 2 ? "eager" : "lazy"}
+          decoding="async"
+          initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ type: "spring", stiffness: 140, damping: 24 }}
+        />
+      ))}
+      {embeds?.map((src, n) => (
+        <div className="detail-embed" key={src}>
+          <iframe src={src} title={`${title}, vídeo ${n + 1}`} loading="lazy" allow="autoplay; fullscreen" allowFullScreen />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function WorkDetail() {
   const { id } = useParams();
   const idx = works.findIndex((w) => w.id === id);
@@ -89,7 +115,9 @@ export function WorkDetail() {
         <h1 className="section-heading detail-title">{work.titulo}</h1>
         <div className="section-rule"></div>
 
-        {work.tipo === "video" && work.player ? (
+        {work.tipo === "behance" ? (
+          <Stack slides={work.slides} embeds={work.embeds} title={work.titulo} />
+        ) : work.tipo === "video" && work.player ? (
           <div className="detail-frame">
             <video src={work.player} poster={work.capa} controls playsInline preload="metadata" />
           </div>
@@ -97,13 +125,15 @@ export function WorkDetail() {
           <Carousel slides={work.slides} title={work.titulo} />
         )}
 
-        {work.descricao && work.descricao !== work.titulo && <p className="contact-line detail-desc">{work.descricao}</p>}
+        {(work.texto || (work.descricao && work.descricao !== work.titulo)) && <p className="contact-line detail-desc">{work.texto ?? work.descricao}</p>}
+        {work.nota && <p className="contact-line detail-desc detail-note">{work.nota}</p>}
 
         <div className="exp-links detail-links">
+          {work.colab && <span className="exp-badge">COM {work.colab.toUpperCase()}</span>}
           {work.link && (
-            <a href={work.link} target="_blank" rel="noopener noreferrer" className="exp-badge">VER NO INSTAGRAM ↗</a>
+            <a href={work.link} target="_blank" rel="noopener noreferrer" className="exp-badge">VER NO {work.area === "behance" ? "BEHANCE" : "INSTAGRAM"} ↗</a>
           )}
-          <Link to={`/?area=${work.area}#${work.area === "ai" ? "ai-training" : "trabalhos"}`} className="exp-badge">MAIS DE {areaLabel[work.area].toUpperCase()}</Link>
+          <Link to={`/?area=${work.area}#${work.area === "ai" ? "ai-training" : work.area === "behance" ? "behance" : "trabalhos"}`} className="exp-badge">{work.area === "behance" ? "MAIS DO BEHANCE" : `MAIS DE ${areaLabel[work.area].toUpperCase()}`}</Link>
         </div>
 
         <nav className="detail-pager" aria-label="Outros trabalhos">

@@ -5,6 +5,7 @@ import { areaLabel, type Work } from "../data/profile";
 const canHover = () => window.matchMedia("(hover: hover)").matches;
 
 export function eyebrow(w: Work) {
+  if (w.eyebrow) return w.eyebrow;
   if (w.area === "design") return "Carrossel";
   if (w.id.startsWith("live-")) return "Vinheta";
   if (w.area === "video") return "Reel";
@@ -46,11 +47,14 @@ export function WorkCard({ work, hidden }: { work: Work; hidden?: boolean }) {
       ref={ref}
       to={`/trabalhos/${work.id}`}
       className={`project-card${hidden ? " hidden-by-filter" : ""}`}
-      data-category={work.area}
+      data-category={work.area === "behance" ? "design behance" : work.area}
       onMouseEnter={() => work.preview && canHover() && setPlaying(true)}
       onMouseLeave={() => canHover() && setPlaying(false)}
     >
-      <div className="card-eyebrow">{eyebrow(work)}</div>
+      <div className="card-eyebrow">
+        {eyebrow(work)}
+        {work.colab && <span className="card-collab-tag">c/ {work.colab}</span>}
+      </div>
       <div className="card-frame" style={{ backgroundColor: "#202020" }}>
         <img src={work.capa} alt={work.titulo} loading="lazy" decoding="async" />
         {work.preview && (

@@ -10,6 +10,7 @@ export function ShellFrame({ children, home }: { children: ReactNode; home?: boo
         <div className="shell-rule-left"></div>
         <div className="shell-rule-right"></div>
         <header className="shell-header">
+          <Link to="/#curriculo" className="pill-btn">Currículo</Link>
           <Link to="/#trabalhos" className="pill-btn">Trabalhos</Link>
           <a href="https://instagram.com/faaretz" target="_blank" rel="noopener noreferrer" className="pill-btn pill-btn--bold">@faaretz</a>
         </header>

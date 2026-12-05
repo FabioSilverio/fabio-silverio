@@ -33,7 +33,7 @@ const intents: Intent[] = [
     triggers: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "eai", "salve", "hey", "hello"],
     answer:
       "Oi! Este assistente roda aqui no seu navegador e responde sobre o meu trabalho. Pergunte o que eu faço, onde trabalho ou como falar comigo.",
-    suggestions: ["O que o Fabio faz?", "Experiência", "Como contratar?"],
+    suggestions: ["O que o Fabio faz?", "Currículo", "Como contratar?"],
   },
   {
     id: "faz",
@@ -58,10 +58,24 @@ const intents: Intent[] = [
   },
   {
     id: "experiencia",
-    triggers: ["experiencia", "curriculo", "cv", "carreira", "antes", "trajetoria", "cargos", "historico", "mab", "fortuna", "doors", "agencia", "londrina", "diretor", "designer"],
+    triggers: ["experiencia", "curriculo", "cv", "carreira", "antes", "trajetoria", "cargos", "historico", "mab", "fortuna", "doors", "agencia", "londrina", "diretor", "designer", "marcao", "kareca", "tribuna", "tnonline", "jornal", "massa", "tibagi", "commanders", "uniformes"],
     answer:
-      "Minha trajetória:\n• **Head de Marketing e Design** na Pandora Tecnologia (atual)\n• **Diretor de Marketing e Design** na MAB Fortuna\n• **Designer** na Agência Doors, em Londrina\n• Criador do **fabiosofias**\n[Ver experiência](/#experiencia)",
-    suggestions: ["Pandora Tecnologia", "Ferramentas", "Como contratar?"],
+      "Minha trajetória:\n• **Head de Marketing e Design** na Pandora Tecnologia (atual)\n• **Diretor de Marketing e Design** na MAB Fortuna Máquinas (entrei em 2022 como Designer)\n• **Designer** na Agência Doors, em Londrina\n• **Designer Jr.** na Agência Marcão Kareca (2020–2022)\n• **Redator e Editor de Vídeo** na Tribuna do Norte/TNonline (2019–2020)\n• **Estágio de Redator/Jornalista** na Rede Massa – TV Tibagi (2017–2019)\n• **Assistente de Marketing** na Commanders Uniformes (2014–2017)\n[Ver currículo](/#curriculo)",
+    suggestions: ["Formação", "Behance", "Como contratar?"],
+  },
+  {
+    id: "formacao",
+    triggers: ["formacao", "faculdade", "graduacao", "estudou", "estuda", "curso", "cursos", "unifil", "unopar", "jornalismo", "usp", "ingles", "cambridge", "cna", "escola", "mater"],
+    answer:
+      "Sou formado em **Jornalismo** pela Unopar e estou cursando **Design Gráfico** na UniFil, em Londrina. Tenho **Especialização em Marketing Digital** (curso intensivo da USP) e **Inglês Avançado** com certificação CNA/Cambridge. [Ver formação](/#curriculo)",
+    suggestions: ["Experiência", "Ver trabalhos"],
+  },
+  {
+    id: "behance",
+    triggers: ["behance", "victor", "felipe", "grafinorte", "pluspack", "baudelaire", "cristal", "sete", "logo", "logos", "rebranding", "sakana", "bear", "cartoon", "casimiro", "post malone", "apucarana"],
+    answer:
+      "No Behance tem os projetos que fiz com o **Victor Felipe** (o rebranding da **Grafinorte**, cuja logo nova é minha, Pluspack, Baudelaire Cookies e Cristal Sete) e os meus autorais, como Pesqueiro Sakaná, The Bear, Cartoon Network e Apucarana 80 anos. [Ver Behance](/?area=behance#behance)",
+    suggestions: ["Design", "Experiência"],
   },
   {
     id: "video",
@@ -72,7 +86,7 @@ const intents: Intent[] = [
   },
   {
     id: "design",
-    triggers: ["design", "carrossel", "carrosseis", "arte", "identidade", "marca", "branding", "post", "social", "grafico", "landing"],
+    triggers: ["design", "carrossel", "carrosseis", "arte", "identidade", "marca", "branding", "post", "social", "grafico", "landing", "embalagem", "site"],
     answer:
       "No design faço **direção de arte, branding, carrosséis e landing pages**, misturando design, cinema e cultura pop. [Ver design](/?area=design#trabalhos)",
     suggestions: ["Edição de vídeo", "Ferramentas"],
@@ -94,8 +108,8 @@ const intents: Intent[] = [
   {
     id: "trabalhos",
     triggers: ["trabalhos", "portfolio", "projetos", "exemplos", "mostra", "ver", "cases", "job", "jobs"],
-    answer: "Tem reels, carrosséis e peças feitas com IA. [Ver trabalhos](/#trabalhos)",
-    suggestions: ["Edição de vídeo", "Design", "AI Training"],
+    answer: "Tem reels, carrosséis, peças feitas com IA e os projetos de branding do Behance. [Ver trabalhos](/#trabalhos)",
+    suggestions: ["Edição de vídeo", "Behance", "AI Training"],
   },
   {
     id: "contato",

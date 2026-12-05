@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ChatZone } from "../components/Chat";
+import { Curriculo } from "../components/Curriculo";
 import { InstagramEmbed, SiteEmbed } from "../components/Embeds";
 import { ShellFrame } from "../components/ShellFrame";
 import { WorkCard } from "../components/WorkCard";
-import { works, type Area } from "../data/profile";
+import { behanceAutorais, behanceVictor } from "../data/behance";
+import { works, type Area, type Work } from "../data/profile";
 
 type Filter = Area | "all";
 
@@ -16,18 +18,21 @@ const n = (a: Area) => works.filter((w) => w.area === a).length;
 const pills: { key: Filter; label: string }[] = [
   { key: "all", label: "Todos" },
   { key: "video", label: `Edição de Vídeo (${n("video")})` },
-  { key: "design", label: `Design (${n("design")})` },
+  { key: "design", label: `Design (${n("design") + n("behance")})` },
+  { key: "behance", label: `Behance (${n("behance")})` },
   { key: "ai", label: `AI Training (${n("ai")})` },
 ];
 
-const videoDesign = works.filter((w) => w.area !== "ai");
+const videoDesign = works.filter((w) => w.area === "video" || w.area === "design");
 const ai = works.filter((w) => w.area === "ai");
 
 export function Home({ chatReady }: { chatReady: boolean }) {
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
   const raw = params.get("area");
-  const filter: Filter = raw === "video" || raw === "design" || raw === "ai" ? raw : "all";
+  const filter: Filter = raw === "video" || raw === "design" || raw === "behance" || raw === "ai" ? raw : "all";
+  // os projetos do Behance também são design
+  const hidden = (w: Work) => filter !== "all" && filter !== w.area && !(filter === "design" && w.area === "behance");
 
   const setFilter = (f: Filter) => setParams(f === "all" ? {} : { area: f }, { replace: true, preventScrollReset: true });
 
@@ -97,66 +102,70 @@ export function Home({ chatReady }: { chatReady: boolean }) {
       {/* Chatbot + Scrolling Capabilities */}
       <ChatZone start={chatReady} />
 
+      {/* Currículo: entra em cascata logo abaixo do chat */}
+      <Curriculo />
+
       {/* Project Section 1: Video Editing and Design */}
       <section className="project-section" id="trabalhos">
-        <h2 className="section-heading">Edição de Vídeo e Design</h2>
+        <div className="section-header-row">
+          <h2 className="section-heading">Edição de Vídeo e Design</h2>
+        </div>
         <div className="section-rule"></div>
         <div className="project-grid">
           {videoDesign.map((w) => (
-            <WorkCard key={w.id} work={w} hidden={filter !== "all" && filter !== w.area} />
+            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
           ))}
         </div>
       </section>
 
-      {/* Project Section 2: AI Training */}
+      {/* Project Section 2: Behance — Com Victor Felipe */}
+      <section className="project-section" id="behance">
+        <div className="section-header-row">
+          <h2 className="section-heading">Behance — Com Victor Felipe</h2>
+          <a href="https://www.behance.net/victorfelipe1" target="_blank" rel="noopener noreferrer" className="section-sublink">behance.net/victorfelipe1 ↗</a>
+        </div>
+        <div className="section-rule"></div>
+        <div className="project-grid">
+          {behanceVictor.map((w) => (
+            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
+          ))}
+        </div>
+      </section>
+
+      {/* Project Section 3: Behance — Projetos Autorais */}
+      <section className="project-section" id="behance-autoral">
+        <div className="section-header-row">
+          <h2 className="section-heading">Behance — Projetos Autorais</h2>
+          <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="section-sublink">behance.net/fasilverio ↗</a>
+        </div>
+        <div className="section-rule"></div>
+        <div className="project-grid">
+          {behanceAutorais.map((w) => (
+            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
+          ))}
+        </div>
+      </section>
+
+      {/* Project Section 4: AI Training */}
       <section className="project-section" id="ai-training">
-        <h2 className="section-heading">AI Training</h2>
+        <div className="section-header-row">
+          <h2 className="section-heading">AI Training</h2>
+        </div>
         <div className="section-rule"></div>
         <div className="project-grid">
           {ai.map((w) => (
-            <WorkCard key={w.id} work={w} hidden={filter !== "all" && filter !== w.area} />
+            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
           ))}
         </div>
       </section>
 
-      {/* Experience & Pandora Tecnologia */}
-      <section className="experience-section" id="experiencia">
-        <h2 className="section-heading">Experiência</h2>
-        <div className="section-rule"></div>
-        <div className="exp-grid">
-          <div className="exp-card">
-            <div>
-              <h3 className="exp-role">Head de Marketing e Design</h3>
-              <p className="exp-company">Pandora Tecnologia (atual) — Empresa de sistemas fiscais e PDV em Apucarana, PR.</p>
-            </div>
-            <div className="exp-links">
-              <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="exp-badge">pandoratecnologia.com.br ↗</a>
-              <a href="https://instagram.com/pandoratecnologia" target="_blank" rel="noopener noreferrer" className="exp-badge">@pandoratecnologia ↗</a>
-            </div>
-          </div>
-          <div className="exp-card">
-            <div>
-              <h3 className="exp-role">Diretor de Marketing e Design</h3>
-              <p className="exp-company">MAB Fortuna</p>
-            </div>
-            <div className="exp-links">
-              <span className="exp-badge">MARKETING</span>
-              <span className="exp-badge">DESIGN</span>
-            </div>
-          </div>
-          <div className="exp-card">
-            <div>
-              <h3 className="exp-role">Designer</h3>
-              <p className="exp-company">Agência Doors, Londrina</p>
-            </div>
-            <div className="exp-links">
-              <span className="exp-badge">DESIGN</span>
-              <span className="exp-badge">LONDRINA</span>
-            </div>
-          </div>
+      {/* Pandora Tecnologia incorporada: site e Instagram */}
+      <section className="experience-section" id="pandora">
+        <div className="section-header-row">
+          <h2 className="section-heading">Pandora Tecnologia</h2>
+          <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="section-sublink">pandoratecnologia.com.br ↗</a>
         </div>
-
-        {/* Pandora incorporada: site e Instagram */}
+        <div className="section-rule"></div>
         <div className="embed-grid">
           <div className="exp-card embed-card">
             <div className="embed-head">
