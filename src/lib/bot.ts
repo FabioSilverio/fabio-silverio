@@ -65,16 +65,16 @@ const intents: Intent[] = [
   },
   {
     id: "formacao",
-    triggers: ["formacao", "faculdade", "graduacao", "estudou", "estuda", "curso", "cursos", "unifil", "unopar", "jornalismo", "usp", "ingles", "cambridge", "cna", "escola", "mater"],
+    triggers: ["formacao", "faculdade", "graduacao", "estudou", "estuda", "curso", "cursos", "puc", "unopar", "jornalismo", "usp", "ingles", "cambridge", "cna", "escola", "mater", "anthropic", "figma", "webdesign", "certificado"],
     answer:
-      "Sou formado em **Jornalismo** pela Unopar e estou cursando **Design Gráfico** na UniFil, em Londrina. Tenho **Especialização em Marketing Digital** (curso intensivo da USP) e **Inglês Avançado** com certificação CNA/Cambridge. [Ver formação](/#curriculo)",
+      "Sou formado em **Design** pela PUC PR e em **Jornalismo** pela Unopar. Fiz **Especialização em Marketing Digital** (curso intensivo da USP), **AI Training and Development** na Anthropic Dev Academy, **Webdesign** pelo Figma Partners e tenho **Inglês Avançado** com certificação CNA/Cambridge. [Ver formação](/#curriculo)",
     suggestions: ["Experiência", "Ver trabalhos"],
   },
   {
     id: "behance",
     triggers: ["behance", "victor", "felipe", "grafinorte", "pluspack", "baudelaire", "cristal", "sete", "logo", "logos", "rebranding", "sakana", "bear", "cartoon", "casimiro", "post malone", "apucarana"],
     answer:
-      "No Behance tem os projetos que fiz com o **Victor Felipe** (o rebranding da **Grafinorte**, cuja logo nova é minha, Pluspack, Baudelaire Cookies e Cristal Sete) e os meus autorais, como Pesqueiro Sakaná, The Bear, Cartoon Network e Apucarana 80 anos. [Ver Behance](/?area=behance#behance)",
+      "No Behance estão projetos que liderei, como o rebranding da **Grafinorte** (a logo nova é minha), Pluspack, Baudelaire Cookies, Cristal Sete, Pesqueiro Sakaná, The Bear, Cartoon Network e Apucarana 80 anos. [Ver Behance](/?area=behance#behance)",
     suggestions: ["Design", "Experiência"],
   },
   {

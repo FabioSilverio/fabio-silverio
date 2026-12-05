@@ -25,7 +25,7 @@ export type Work = {
   embeds?: string[];
 };
 
-const areaOrder: Record<Area, number> = { video: 0, design: 1, behance: 2, ai: 3 };
+const areaOrder: Record<Area, number> = { behance: 0, video: 1, design: 2, ai: 3 };
 
 export const works: Work[] = [...(worksJson as Work[]), ...behanceWorks]
   .filter((w) => !w.rascunho)
@@ -203,10 +203,10 @@ export const cvExperiencia: CvRow[] = [
   },
 ];
 
-export type CvCard = { status: string; titulo: string; lugar: string; badges: string[] };
+export type CvCard = { status: string; titulo: string; lugar: string; badges: string[]; selo?: "figma" };
 
 export const cvFormacao: CvCard[] = [
-  { status: "● CURSANDO", titulo: "Design Gráfico", lugar: "UniFil · Londrina, PR", badges: ["GRADUAÇÃO"] },
+  { status: "COMPLETO", titulo: "Design", lugar: "PUC PR", badges: ["GRADUAÇÃO"] },
   { status: "COMPLETO", titulo: "Jornalismo", lugar: "Unopar · Londrina, PR", badges: ["GRADUAÇÃO"] },
   { status: "2014", titulo: "Ensino Médio", lugar: "Colégio Mater Dei", badges: ["CONCLUÍDO"] },
 ];
@@ -214,6 +214,8 @@ export const cvFormacao: CvCard[] = [
 export const cvCursos: CvCard[] = [
   { status: "CERTIFICAÇÃO", titulo: "Inglês Avançado", lugar: "Certificação CNA / Cambridge", badges: ["CNA", "CAMBRIDGE"] },
   { status: "CURSO INTENSIVO", titulo: "Especialização em Marketing Digital", lugar: "USP — Universidade de São Paulo", badges: ["USP", "MARKETING DIGITAL"] },
+  { status: "CURSO", titulo: "AI Training and Development", lugar: "Anthropic Dev Academy", badges: ["ANTHROPIC", "AI TRAINING"] },
+  { status: "CURSO", titulo: "Webdesign", lugar: "Figma Partners", badges: ["WEBDESIGN"], selo: "figma" },
 ];
 
 export const cvTotal = cvExperiencia.length + cvFormacao.length + cvCursos.length;

@@ -12,6 +12,20 @@ const tabs: { key: Tab; label: string; n: number }[] = [
 const pad = (n: number) => String(n).padStart(2, "0");
 const FIRST_YEAR = 2014;
 
+/** Selo Figma Partners: a marca do Figma com o nome do programa. */
+const FigmaSeal = () => (
+  <span className="cv-seal" title="Figma Partners">
+    <svg viewBox="0 0 38 57" aria-hidden="true">
+      <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+      <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+      <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+      <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+      <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+    </svg>
+    <span>Figma<br />Partner</span>
+  </span>
+);
+
 /**
  * Currículo do design do Juice: ao entrar na tela, um laser corre a linha,
  * o título sobe da máscara, o contador de anos corre de 2014 até ATUAL e
@@ -83,6 +97,7 @@ export function Curriculo() {
     <div className={`cv-edu-grid${two ? " cv-edu-grid--two" : ""}`}>
       {list.map((c, i) => (
         <article key={c.titulo} className={`cv-edu-card${i < entered ? " entered" : ""}`}>
+          {c.selo === "figma" && <FigmaSeal />}
           <div>
             <span className="cv-edu-status">{c.status}</span>
             <h3 className="cv-edu-title">{c.titulo}</h3>
@@ -143,7 +158,7 @@ export function Curriculo() {
         <div className="cv-meta-chips">
           <span className="cv-chip">10+ ANOS</span>
           <span className="cv-chip">APUCARANA · LONDRINA</span>
-          <span className="cv-chip">USP · CAMBRIDGE</span>
+          <span className="cv-chip">PUC PR · USP</span>
         </div>
       </div>
 

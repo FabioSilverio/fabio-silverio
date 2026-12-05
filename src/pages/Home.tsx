@@ -5,7 +5,7 @@ import { Curriculo } from "../components/Curriculo";
 import { InstagramEmbed, SiteEmbed } from "../components/Embeds";
 import { ShellFrame } from "../components/ShellFrame";
 import { WorkCard } from "../components/WorkCard";
-import { behanceAutorais, behanceVictor } from "../data/behance";
+import { behanceWorks } from "../data/behance";
 import { works, type Area, type Work } from "../data/profile";
 
 type Filter = Area | "all";
@@ -17,9 +17,9 @@ const Star = () => (
 const n = (a: Area) => works.filter((w) => w.area === a).length;
 const pills: { key: Filter; label: string }[] = [
   { key: "all", label: "Todos" },
+  { key: "behance", label: `Behance (${n("behance")})` },
   { key: "video", label: `Edição de Vídeo (${n("video")})` },
   { key: "design", label: `Design (${n("design") + n("behance")})` },
-  { key: "behance", label: `Behance (${n("behance")})` },
   { key: "ai", label: `AI Training (${n("ai")})` },
 ];
 
@@ -105,6 +105,20 @@ export function Home({ chatReady }: { chatReady: boolean }) {
       {/* Currículo: entra em cascata logo abaixo do chat */}
       <Curriculo />
 
+      {/* Behance: projetos que liderei, acima dos reels */}
+      <section className="project-section" id="behance">
+        <div className="section-header-row">
+          <h2 className="section-heading">Behance</h2>
+          <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="section-sublink">behance.net/fasilverio ↗</a>
+        </div>
+        <div className="section-rule"></div>
+        <div className="project-grid">
+          {behanceWorks.map((w) => (
+            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
+          ))}
+        </div>
+      </section>
+
       {/* Project Section 1: Video Editing and Design */}
       <section className="project-section" id="trabalhos">
         <div className="section-header-row">
@@ -113,34 +127,6 @@ export function Home({ chatReady }: { chatReady: boolean }) {
         <div className="section-rule"></div>
         <div className="project-grid">
           {videoDesign.map((w) => (
-            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
-          ))}
-        </div>
-      </section>
-
-      {/* Project Section 2: Behance — Com Victor Felipe */}
-      <section className="project-section" id="behance">
-        <div className="section-header-row">
-          <h2 className="section-heading">Behance — Com Victor Felipe</h2>
-          <a href="https://www.behance.net/victorfelipe1" target="_blank" rel="noopener noreferrer" className="section-sublink">behance.net/victorfelipe1 ↗</a>
-        </div>
-        <div className="section-rule"></div>
-        <div className="project-grid">
-          {behanceVictor.map((w) => (
-            <WorkCard key={w.id} work={w} hidden={hidden(w)} />
-          ))}
-        </div>
-      </section>
-
-      {/* Project Section 3: Behance — Projetos Autorais */}
-      <section className="project-section" id="behance-autoral">
-        <div className="section-header-row">
-          <h2 className="section-heading">Behance — Projetos Autorais</h2>
-          <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="section-sublink">behance.net/fasilverio ↗</a>
-        </div>
-        <div className="section-rule"></div>
-        <div className="project-grid">
-          {behanceAutorais.map((w) => (
             <WorkCard key={w.id} work={w} hidden={hidden(w)} />
           ))}
         </div>

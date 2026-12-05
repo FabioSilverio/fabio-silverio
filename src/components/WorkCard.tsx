@@ -53,7 +53,6 @@ export function WorkCard({ work, hidden }: { work: Work; hidden?: boolean }) {
     >
       <div className="card-eyebrow">
         {eyebrow(work)}
-        {work.colab && <span className="card-collab-tag">c/ {work.colab}</span>}
       </div>
       <div className="card-frame" style={{ backgroundColor: "#202020" }}>
         <img src={work.capa} alt={work.titulo} loading="lazy" decoding="async" />
