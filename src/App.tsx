@@ -54,6 +54,8 @@ export default function App() {
   }, [location.pathname]);
 
   const backdrop = useTransform(drawer.x, (v) => Math.min(1, Math.max(0, 1 + v / drawer.width.current)));
+  // o fundo escuro passa a receber toques assim que a gaveta começa a abrir, sem esperar o React
+  const backdropHits = useTransform(drawer.x, (v) => (v > -drawer.width.current + 2 ? "auto" : "none"));
 
   return (
     <>
@@ -64,7 +66,7 @@ export default function App() {
             {/* o bonequinho e a data ficam na barra do topo; o menu abre deslizando da borda esquerda */}
             <DateMan />
           </div>
-          <motion.div className="drawer-backdrop open" style={{ opacity: backdrop, pointerEvents: drawer.open ? "auto" : "none" }} onClick={drawer.close} aria-hidden />
+          <motion.div className="drawer-backdrop open" style={{ opacity: backdrop, pointerEvents: backdropHits }} onClick={drawer.close} aria-hidden />
         </>
       )}
 

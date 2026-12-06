@@ -14,18 +14,25 @@ export function useDrawer(enabled: boolean) {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
 
+  // O estado do React (que re-renderiza a página inteira) e a trava de rolagem
+  // (que faz o navegador recalcular o layout) só mudam quando a mola termina:
+  // assim nada pesado roda durante a animação e ela não engasga.
   const settle = useCallback(
     (next: boolean, velocity = 0) => {
       openRef.current = next;
-      setOpen(next);
-      return animate(x, next ? 0 : -width.current, {
+      const anim = animate(x, next ? 0 : -width.current, {
         type: "spring",
-        stiffness: 400,
-        damping: 40,
-        mass: 0.9,
+        stiffness: 620,
+        damping: 50,
+        mass: 0.8,
         velocity,
         restDelta: 0.5,
+        restSpeed: 20,
       });
+      anim.then(() => {
+        if (openRef.current === next) setOpen(next);
+      });
+      return anim;
     },
     [x],
   );

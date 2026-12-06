@@ -624,3 +624,16 @@ a.bt-name:hover .bt-arrow {
     transition: none;
   }
 }
+
+/* gaveta do celular: só transform e opacity, em camada própria, sem transição de CSS brigando com a mola */
+@media (max-width: 960px) {
+  .sidebar {
+    will-change: transform;
+    contain: layout paint;
+  }
+
+  .drawer-backdrop {
+    transition: none;
+    will-change: opacity;
+  }
+}
