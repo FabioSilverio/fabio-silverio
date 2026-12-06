@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { cvGrupos } from "../data/profile";
 
 /** Marca do Figma, ao lado de Figma Partners. */
@@ -53,6 +54,11 @@ export function Curriculo() {
                       {it.nome}
                       <span className="bt-arrow" aria-hidden="true">↗</span>
                     </a>
+                  ) : it.to ? (
+                    <Link className="bt-name" to={it.to}>
+                      {it.nome}
+                      <span className="bt-arrow" aria-hidden="true">↗</span>
+                    </Link>
                   ) : (
                     <span className="bt-name">
                       {it.selo === "figma" && <FigmaMark />}
@@ -67,7 +73,19 @@ export function Curriculo() {
                     <span className="bt-elbow" aria-hidden="true">└</span>
                     <div>
                       <div className="bt-row">
-                        <span className="bt-name">{f.nome}</span>
+                        {f.href ? (
+                          <a className="bt-name" href={f.href} target="_blank" rel="noopener noreferrer">
+                            {f.nome}
+                            <span className="bt-arrow" aria-hidden="true">↗</span>
+                          </a>
+                        ) : f.to ? (
+                          <Link className="bt-name" to={f.to}>
+                            {f.nome}
+                            <span className="bt-arrow" aria-hidden="true">↗</span>
+                          </Link>
+                        ) : (
+                          <span className="bt-name">{f.nome}</span>
+                        )}
                         {f.periodo && <span className="bt-meta">{f.periodo}</span>}
                       </div>
                       <p className="bt-sub">{f.papel}</p>

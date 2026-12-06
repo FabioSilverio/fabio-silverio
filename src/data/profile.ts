@@ -158,8 +158,9 @@ export type CvItem = {
   papel: string;
   periodo?: string;
   href?: string;
+  to?: string;
   selo?: "figma";
-  filhos?: { nome: string; papel: string; periodo?: string }[];
+  filhos?: { nome: string; papel: string; periodo?: string; href?: string; to?: string }[];
 };
 
 export const cvGrupos: { titulo: string; itens: CvItem[] }[] = [
@@ -167,6 +168,17 @@ export const cvGrupos: { titulo: string; itens: CvItem[] }[] = [
     titulo: "Experiência",
     itens: [
       { nome: "Pandora Tecnologia", papel: "Head de Marketing e Design", periodo: "Atual", href: "https://pandoratecnologia.com.br" },
+      {
+        nome: "Grafinorte / PlusPack Group",
+        papel: "Diretor de Arte",
+        filhos: [
+          {
+            nome: "Rebrand da logo",
+            papel: "Nova identidade visual da Grafinorte",
+            to: "/trabalhos/grafinorte",
+          },
+        ],
+      },
       {
         nome: "MAB Fortuna Máquinas",
         papel: "Diretor de Marketing e Design",

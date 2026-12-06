@@ -58,9 +58,9 @@ const intents: Intent[] = [
   },
   {
     id: "experiencia",
-    triggers: ["experiencia", "curriculo", "cv", "carreira", "antes", "trajetoria", "cargos", "historico", "mab", "fortuna", "doors", "agencia", "londrina", "diretor", "designer", "marcao", "kareca", "tribuna", "tnonline", "jornal", "massa", "tibagi", "commanders", "uniformes"],
+    triggers: ["experiencia", "curriculo", "cv", "carreira", "antes", "trajetoria", "cargos", "historico", "grafinorte", "pluspack", "arte", "mab", "fortuna", "doors", "agencia", "londrina", "diretor", "designer", "marcao", "kareca", "tribuna", "tnonline", "jornal", "massa", "tibagi", "commanders", "uniformes"],
     answer:
-      "Minha trajetória:\n• **Head de Marketing e Design** na Pandora Tecnologia (atual)\n• **Diretor de Marketing e Design** na MAB Fortuna Máquinas (entrei em 2022 como Designer)\n• **Designer** na Agência Doors, em Londrina\n• **Designer Jr.** na Agência Marcão Kareca (2020–2022)\n• **Redator e Editor de Vídeo** na Tribuna do Norte/TNonline (2019–2020)\n• **Estágio de Redator/Jornalista** na Rede Massa – TV Tibagi (2017–2019)\n• **Assistente de Marketing** na Commanders Uniformes (2014–2017)\n[Ver currículo](/#curriculo)",
+      "Minha trajetória:\n• **Head de Marketing e Design** na Pandora Tecnologia (atual)\n• **Diretor de Arte** na Grafinorte / PlusPack Group (rebrand da logo)\n• **Diretor de Marketing e Design** na MAB Fortuna Máquinas (entrei em 2022 como Designer)\n• **Designer** na Agência Doors, em Londrina\n• **Designer Jr.** na Agência Marcão Kareca (2020–2022)\n• **Redator e Editor de Vídeo** na Tribuna do Norte/TNonline (2019–2020)\n• **Estágio de Redator/Jornalista** na Rede Massa – TV Tibagi (2017–2019)\n• **Assistente de Marketing** na Commanders Uniformes (2014–2017)\n[Ver currículo](/#curriculo)",
     suggestions: ["Formação", "Behance", "Como contratar?"],
   },
   {
