@@ -86,6 +86,9 @@ export function Home({ chatReady }: { chatReady: boolean }) {
         </p>
       </section>
 
+      {/* Currículo logo depois da apresentação, em lista como no site do Benji */}
+      <Curriculo />
+
       {/* Discipline Pills */}
       <section className="disciplines-row" aria-label="Filtrar por área">
         {pills.map((p) => (
@@ -101,9 +104,6 @@ export function Home({ chatReady }: { chatReady: boolean }) {
 
       {/* Chatbot + Scrolling Capabilities */}
       <ChatZone start={chatReady} />
-
-      {/* Currículo: entra em cascata logo abaixo do chat */}
-      <Curriculo />
 
       {/* Behance: projetos que liderei, acima dos reels */}
       <section className="project-section" id="behance">

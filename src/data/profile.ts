@@ -152,70 +152,51 @@ export const experiences: Experience[] = [
 ];
 
 // Currículo (seção da home). Sem descrição inventada: só o que veio do currículo do Fabio.
-export type CvRow = {
-  periodo: string;
-  atual?: boolean;
-  cargo: string;
-  org: string;
-  desc?: string;
-  badges?: { label: string; href?: string }[];
+/** Currículo em lista, no estilo do site do Benji Taylor: nome, cargo embaixo, período à direita. */
+export type CvItem = {
+  nome: string;
+  papel: string;
+  periodo?: string;
+  href?: string;
+  selo?: "figma";
+  filhos?: { nome: string; papel: string; periodo?: string }[];
 };
 
-export const cvExperiencia: CvRow[] = [
+export const cvGrupos: { titulo: string; itens: CvItem[] }[] = [
   {
-    periodo: "● ATUAL",
-    atual: true,
-    cargo: "Head de Marketing e Design",
-    org: "Pandora Tecnologia · Apucarana, PR",
-    desc: "Marketing e design da Pandora Tecnologia, empresa de sistemas fiscais e PDV em Apucarana.",
-    badges: [
-      { label: "pandoratecnologia.com.br ↗", href: "https://pandoratecnologia.com.br" },
-      { label: "@pandoratecnologia ↗", href: "https://instagram.com/pandoratecnologia" },
+    titulo: "Experiência",
+    itens: [
+      { nome: "Pandora Tecnologia", papel: "Head de Marketing e Design", periodo: "Atual", href: "https://pandoratecnologia.com.br" },
+      {
+        nome: "MAB Fortuna Máquinas",
+        papel: "Diretor de Marketing e Design",
+        periodo: "Desde 2022",
+        filhos: [{ nome: "Designer", papel: "Onde comecei, em 2022" }],
+      },
+      { nome: "Agência Doors", papel: "Designer · Londrina, PR" },
+      { nome: "Agência Marcão Kareca", papel: "Designer Jr.", periodo: "2020 – 2022" },
+      { nome: "Tribuna do Norte / TNonline", papel: "Redator e Editor de Vídeo", periodo: "2019 – 2020" },
+      { nome: "Rede Massa – TV Tibagi", papel: "Redator/Jornalista (estágio)", periodo: "2017 – 2019" },
+      { nome: "Commanders Uniformes", papel: "Assistente de Marketing", periodo: "2014 – 2017" },
     ],
   },
   {
-    periodo: "DESDE 2022",
-    cargo: "Diretor de Marketing e Design",
-    org: "MAB Fortuna Máquinas",
-    desc: "Entrei em 2022 como Designer e cheguei a Diretor de Marketing e Design.",
-    badges: [{ label: "MARKETING" }, { label: "DESIGN" }],
-  },
-  { periodo: "AGÊNCIA", cargo: "Designer", org: "Agência Doors · Londrina, PR" },
-  { periodo: "2020 — 2022", cargo: "Designer Jr.", org: "Agência Marcão Kareca" },
-  {
-    periodo: "2019 — 2020",
-    cargo: "Redator e Editor de Vídeo",
-    org: "Tribuna do Norte / TNonline · Apucarana, PR",
-    desc: "Redigia notícias para o site e para o jornal impresso e editava os vídeos das reportagens para o site.",
-    badges: [{ label: "REDAÇÃO" }, { label: "EDIÇÃO DE VÍDEO" }],
+    titulo: "Formação",
+    itens: [
+      { nome: "PUC PR", papel: "Design · Graduação", periodo: "Completo" },
+      { nome: "Unopar", papel: "Jornalismo · Graduação", periodo: "Completo" },
+      { nome: "Colégio Mater Dei", papel: "Ensino Médio", periodo: "2014" },
+    ],
   },
   {
-    periodo: "2017 — 2019",
-    cargo: "Redator/Jornalista (estágio)",
-    org: "Rede Massa – TV Tibagi",
-    desc: "Estágio de 1 ano como Redator/Jornalista.",
-  },
-  {
-    periodo: "2014 — 2017",
-    cargo: "Assistente de Marketing",
-    org: "Commanders Uniformes",
-    desc: "Auxiliava no setor de publicidade e propaganda, ajudando no design gráfico.",
+    titulo: "Cursos",
+    itens: [
+      { nome: "Anthropic Dev Academy", papel: "AI Training and Development" },
+      { nome: "Figma Partners", papel: "Webdesign", selo: "figma" },
+      { nome: "USP", papel: "Especialização em Marketing Digital", periodo: "Intensivo" },
+      { nome: "CNA / Cambridge", papel: "Inglês Avançado", periodo: "Certificação" },
+    ],
   },
 ];
 
-export type CvCard = { status: string; titulo: string; lugar: string; badges: string[]; selo?: "figma" };
-
-export const cvFormacao: CvCard[] = [
-  { status: "COMPLETO", titulo: "Design", lugar: "PUC PR", badges: ["GRADUAÇÃO"] },
-  { status: "COMPLETO", titulo: "Jornalismo", lugar: "Unopar · Londrina, PR", badges: ["GRADUAÇÃO"] },
-  { status: "2014", titulo: "Ensino Médio", lugar: "Colégio Mater Dei", badges: ["CONCLUÍDO"] },
-];
-
-export const cvCursos: CvCard[] = [
-  { status: "CERTIFICAÇÃO", titulo: "Inglês Avançado", lugar: "Certificação CNA / Cambridge", badges: ["CNA", "CAMBRIDGE"] },
-  { status: "CURSO INTENSIVO", titulo: "Especialização em Marketing Digital", lugar: "USP — Universidade de São Paulo", badges: ["USP", "MARKETING DIGITAL"] },
-  { status: "CURSO", titulo: "AI Training and Development", lugar: "Anthropic Dev Academy", badges: ["ANTHROPIC", "AI TRAINING"] },
-  { status: "CURSO", titulo: "Webdesign", lugar: "Figma Partners", badges: ["WEBDESIGN"], selo: "figma" },
-];
-
-export const cvTotal = cvExperiencia.length + cvFormacao.length + cvCursos.length;
+export const cvTotal = cvGrupos.reduce((n, g) => n + g.itens.length, 0);

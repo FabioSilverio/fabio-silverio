@@ -81,7 +81,7 @@ export function WorkCard({ work, hidden }: { work: Work; hidden?: boolean }) {
       <div className="card-eyebrow">
         {eyebrow(work)} <span className="card-format-tag">{formatTag[f]}</span>
       </div>
-      <div className={`card-frame card-frame--${f}`} style={{ backgroundColor: "#202020" }}>
+      <div className={`card-frame card-frame--${f}`} style={{ backgroundColor: "var(--frame-bg)" }}>
         {work.preview && (
           <span className="video-preview-badge">
             <span className="video-preview-dot"></span>Prévia

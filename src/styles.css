@@ -177,7 +177,7 @@
   justify-content: center;
   border-radius: 6px;
   overflow: hidden;
-  background-color: #202020;
+  background-color: var(--frame-bg);
   opacity: 0;
   transform: translateY(10px);
   animation: fadeUpSoft 600ms var(--ease-spring) 150ms forwards;
@@ -261,7 +261,7 @@
 .count-mono {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: #666666;
+  color: var(--ink-dim);
 }
 
 .detail-desc {
@@ -328,7 +328,7 @@
   width: 100%;
   height: auto;
   border-radius: 6px;
-  background-color: #202020;
+  background-color: var(--frame-bg);
 }
 
 .detail-embed {
@@ -336,7 +336,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 6px;
   overflow: hidden;
-  background-color: #202020;
+  background-color: var(--frame-bg);
 }
 
 .detail-embed iframe {
@@ -353,31 +353,267 @@
 }
 
 /* selo Figma Partners no card do curso */
-.cv-edu-card {
-  position: relative;
+
+
+
+/* ================= CABEÇALHO: linha, bonequinho e data (estilo Benji Taylor) ================= */
+.shell-header {
+  align-items: stretch;
+  gap: 20px;
+  border-bottom: 1px solid var(--line-main);
+  margin-bottom: 8px;
 }
 
-.cv-seal {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: inline-flex;
+.shell-pills {
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px 6px 8px;
-  border: 1px solid var(--line-main);
-  border-radius: 30px;
-  background-color: var(--bg-shell);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  line-height: 11px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.dateman {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.dateman-clip {
+  position: absolute;
+  right: 0;
+  bottom: 9px;
+  overflow: hidden;
+  line-height: 18px;
+}
+
+.dateman-date {
+  display: inline-block;
+  font-size: 14px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.dateman-svg {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dateman-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dm-ink {
+  stroke: var(--ink-primary);
+  stroke-width: 4;
+}
+
+.dm-fill {
+  stroke: var(--bg-shell);
+  stroke-width: 2.2;
+}
+
+.dm-head {
+  fill: var(--bg-shell);
+  stroke: var(--ink-primary);
+  stroke-width: 1;
+}
+
+.dm-eye {
+  fill: var(--ink-primary);
+}
+
+/* botão de tema */
+.theme-btn {
+  width: 24px;
+  padding: 0;
+}
+
+.theme-icon {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.theme-icon--moon {
+  fill: currentColor;
+  stroke: none;
+}
+
+:root[data-theme="light"] .theme-icon--sun,
+:root:not([data-theme="light"]) .theme-icon--moon {
+  display: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+}
+
+@media (max-width: 760px) {
+  .shell-header {
+    flex-direction: column;
+    height: auto;
+    gap: 0;
+    padding-top: 18px;
+  }
+
+  .shell-pills {
+    order: -1;
+    justify-content: flex-end;
+  }
+
+  .dateman {
+    flex: none;
+    height: 52px;
+  }
+}
+
+/* ================= CURRÍCULO EM LISTA (estilo Benji Taylor) ================= */
+.bt-cv {
+  max-width: 720px;
+  margin: 8px auto 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  scroll-margin-top: 90px;
+}
+
+.bt-group {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0 24px;
+}
+
+.bt-label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.bt-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bt-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-primary);
 }
 
-.cv-seal svg {
-  width: 12px;
-  height: 18px;
+a.bt-name {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+
+a.bt-name:hover {
+  text-decoration-color: var(--line-strong);
+}
+
+.bt-arrow {
+  font-size: 11px;
+  color: var(--ink-dim);
+  transition: transform 200ms var(--ease-spring), color 160ms ease;
+}
+
+a.bt-name:hover .bt-arrow {
+  color: var(--ink-primary);
+  transform: translate(1px, -1px);
+}
+
+.bt-mark {
+  width: 8px;
+  height: 12px;
+}
+
+.bt-meta {
   flex-shrink: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.bt-child {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  margin-top: 10px;
+}
+
+.bt-elbow {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--ink-dim);
+}
+
+/* entrada: cada linha sai do desfoque, uma depois da outra */
+.bt-label,
+.bt-item {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(5px);
+  transition:
+    opacity 520ms ease calc(var(--i) * 55ms),
+    transform 620ms var(--ease-spring) calc(var(--i) * 55ms),
+    filter 520ms ease calc(var(--i) * 55ms);
+}
+
+.bt-cv.is-shown .bt-label,
+.bt-cv.is-shown .bt-item {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (max-width: 760px) {
+  .bt-cv {
+    gap: 36px;
+    margin-bottom: 64px;
+  }
+
+  .bt-group {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-label,
+  .bt-item {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
 }

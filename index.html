@@ -17,6 +17,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+    <script>
+      // tema antes do primeiro quadro: escolha salva ou o do sistema
+      (function () {
+        var r = document.documentElement, m = window.matchMedia("(prefers-color-scheme: light)"), t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        function set(v) {
+          r.dataset.theme = v;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", v === "light" ? "#fcfcfb" : "#101010");
+        }
+        set(t === "light" || t === "dark" ? t : m.matches ? "light" : "dark");
+        if (m.addEventListener) m.addEventListener("change", function (e) {
+          var saved = null;
+          try { saved = localStorage.getItem("theme"); } catch (_) {}
+          if (!saved) set(e.matches ? "light" : "dark");
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
