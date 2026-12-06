@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 
 /*
  * O bonequinho do cabeçalho, no estilo do site do Benji Taylor: ele fica em pé
@@ -25,6 +25,7 @@ const KEYS = Object.keys({ torso: 0, head: 0, lh: 0, lk: 0, rh: 0, rk: 0, ls: 0,
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const f2 = (n: number) => Math.round(n * 100) / 100;
 const mix = (a: Pose, b: Pose, t: number) => {
   const o = {} as Pose;
   for (const k of KEYS) o[k] = lerp(a[k], b[k], t);
@@ -42,6 +43,11 @@ const lookBack = (t: number) => {
   if (c < 7700) return lerp(1, -1, ease((c - 7400) / 300));
   if (c < 8700) return -1;
   return lerp(-1, 1, ease((c - 8700) / 300));
+};
+
+const isTurningHead = (t: number) => {
+  const c = t % 9000;
+  return (c >= 7400 && c < 7750) || c >= 8680;
 };
 
 const sit = (t: number, calm = 1): Pose => ({
@@ -124,13 +130,14 @@ function script(g: Geo): Seg[] {
 
 const DONE_KEY = "dateman-played";
 
-export function DateMan() {
+export const DateMan = memo(function DateMan() {
   const stage = useRef<HTMLDivElement>(null);
   const dateEl = useRef<HTMLSpanElement>(null);
   const parts = useRef<(SVGPathElement | null)[]>([]);
   const head = useRef<SVGCircleElement>(null);
   const eye = useRef<SVGCircleElement>(null);
   const hover = useRef(false);
+  const wakeRef = useRef<(() => void) | null>(null);
 
   const label = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
 
@@ -138,11 +145,6 @@ export function DateMan() {
     const st = stage.current, de = dateEl.current;
     if (!st || !de) return;
     const geo: Geo = { W: st.clientWidth, DW: de.offsetWidth };
-    const ro = new ResizeObserver(() => {
-      geo.W = st.clientWidth;
-      geo.DW = de.offsetWidth;
-    });
-    ro.observe(st);
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let played = false;
@@ -154,52 +156,78 @@ export function DateMan() {
     const segs = script(geo);
     let si = played || reduce ? segs.length - 1 : 0;
     let segStart = performance.now();
+    let pausedAt = 0;
     let from: Pose = si ? sit(0) : STAND;
     let shown: Pose = from;
     let wave = 0;
     let ph = 0;
     let lastX = NaN;
+    let lastDraw = 0;
     let visible = true;
     let raf = 0;
 
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(st);
+    // cache de atributos SVG para não reescrever o DOM sem mudança
+    const prevD = ["", "", "", "", ""];
+    let prevHcX = "", prevHcY = "", prevEyeX = "", prevEyeY = "", prevDateT = "";
+
+    const setAttr = (el: Element | null, name: string, val: string, prev: string) => {
+      if (val !== prev && el) el.setAttribute(name, val);
+      return val;
+    };
 
     const draw = (x: number, d: 1 | -1, p: Pose) => {
       const s = Math.sin, c = Math.cos;
-      // pés no chão: o quadril fica na altura da perna mais esticada; sentado, fica na linha
       const footY = (h: number, k: number) => c(h * rad) * TH + c((h - k) * rad) * SH;
       const hipY = lerp(-Math.max(footY(p.lh, p.lk), footY(p.rh, p.rk)) - 1, -1.4, p.sit);
-      const hip = [x, hipY];
+      const hx = f2(x), hy = f2(hipY);
       const leg = (h: number, k: number) => {
-        const kn = [hip[0] + s(h * rad) * TH * d, hip[1] + c(h * rad) * TH];
-        const ft = [kn[0] + s((h - k) * rad) * SH * d, kn[1] + c((h - k) * rad) * SH];
-        return `M${hip[0]} ${hip[1]}L${kn[0]} ${kn[1]}L${ft[0]} ${ft[1]}l${2.2 * d} 0`;
+        const knX = hx + s(h * rad) * TH * d, knY = hy + c(h * rad) * TH;
+        const ftX = knX + s((h - k) * rad) * SH * d, ftY = knY + c((h - k) * rad) * SH;
+        return `M${hx} ${hy}L${f2(knX)} ${f2(knY)}L${f2(ftX)} ${f2(ftY)}l${2.2 * d} 0`;
       };
       const t = p.torso * rad;
-      const sh = [hip[0] + s(t) * (TO - 1.6) * d, hip[1] - c(t) * (TO - 1.6)];
+      const shX = hx + s(t) * (TO - 1.6) * d, shY = hy - c(t) * (TO - 1.6);
       const arm = (a: number, e: number) => {
-        const el = [sh[0] + s(a * rad) * UA * d, sh[1] + c(a * rad) * UA];
-        const hd = [el[0] + s((a + e) * rad) * FA * d, el[1] + c((a + e) * rad) * FA];
-        return `M${sh[0]} ${sh[1]}L${el[0]} ${el[1]}L${hd[0]} ${hd[1]}`;
+        const elX = shX + s(a * rad) * UA * d, elY = shY + c(a * rad) * UA;
+        const hdX = elX + s((a + e) * rad) * FA * d, hdY = elY + c((a + e) * rad) * FA;
+        return `M${f2(shX)} ${f2(shY)}L${f2(elX)} ${f2(elY)}L${f2(hdX)} ${f2(hdY)}`;
       };
-      const neck = [hip[0] + s(t) * TO * d, hip[1] - c(t) * TO];
+      const nkX = hx + s(t) * TO * d, nkY = hy - c(t) * TO;
       const ht = t + p.head * rad;
-      const hc = [neck[0] + s(ht) * (HR + 0.8) * d, neck[1] - c(ht) * (HR + 0.8)];
-      const ds = [arm(p.ls, p.le), leg(p.lh, p.lk), `M${hip[0]} ${hip[1]}L${neck[0]} ${neck[1]}`, leg(p.rh, p.rk), arm(p.rs, p.re)];
-      ds.forEach((dd, i) => {
-        parts.current[i * 2]?.setAttribute("d", dd);
-        parts.current[i * 2 + 1]?.setAttribute("d", dd);
-      });
-      head.current?.setAttribute("cx", String(hc[0]));
-      head.current?.setAttribute("cy", String(hc[1]));
-      eye.current?.setAttribute("cx", String(hc[0] + 1.5 * d * p.look));
-      eye.current?.setAttribute("cy", String(hc[1] - 0.4));
+      const hcX = nkX + s(ht) * (HR + 0.8) * d, hcY = nkY - c(ht) * (HR + 0.8);
+      const ds = [arm(p.ls, p.le), leg(p.lh, p.lk), `M${hx} ${hy}L${f2(nkX)} ${f2(nkY)}`, leg(p.rh, p.rk), arm(p.rs, p.re)];
+      for (let i = 0; i < 5; i++) {
+        const dd = ds[i];
+        if (dd !== prevD[i]) {
+          prevD[i] = dd;
+          parts.current[i * 2]?.setAttribute("d", dd);
+          parts.current[i * 2 + 1]?.setAttribute("d", dd);
+        }
+      }
+      prevHcX = setAttr(head.current, "cx", String(f2(hcX)), prevHcX);
+      prevHcY = setAttr(head.current, "cy", String(f2(hcY)), prevHcY);
+      prevEyeX = setAttr(eye.current, "cx", String(f2(hcX + 1.5 * d * p.look)), prevEyeX);
+      prevEyeY = setAttr(eye.current, "cy", String(f2(hcY - 0.4)), prevEyeY);
     };
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      if (!visible) return;
+      if (!visible || document.hidden) {
+        raf = 0;
+        pausedAt = now;
+        return;
+      }
+
+      const isIntro = si < segs.length - 1;
+      const localCheck = now - segStart;
+      const activeMotion = isIntro || hover.current || wave > 0.01 || isTurningHead(localCheck);
+
+      // sentado em repouso: ~30fps é indistinguível de 120fps num bonequinho de 12px e corta 75% do custo
+      if (!activeMotion && lastDraw && now - lastDraw < 32) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+
       let seg = segs[si];
       let local = now - segStart;
       while (local >= seg.dur && si < segs.length - 1) {
@@ -235,14 +263,63 @@ export function DateMan() {
       // a data: escondida à direita, puxada pela mão dele, ou no lugar
       const rest = geo.W - geo.DW;
       const off = seg.date === "hidden" ? geo.DW + 16 : seg.date === "rest" ? 0 : Math.max(0, x + 11 - rest);
-      de.style.transform = `translateX(${off.toFixed(2)}px)`;
+      const nextT = `translateX(${off.toFixed(2)}px)`;
+      if (nextT !== prevDateT) {
+        prevDateT = nextT;
+        de.style.transform = nextT;
+      }
+
+      // com movimento reduzido e sem hover, desenha uma vez e para o loop
+      if (reduce && si === segs.length - 1 && !hover.current && wave <= 0.01) {
+        raf = 0;
+        return;
+      }
+
+      raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
+
+    const ensureLoop = () => {
+      if (raf || !visible || document.hidden) return;
+      if (pausedAt && si < segs.length - 1) {
+        segStart += performance.now() - pausedAt;
+      }
+      pausedAt = 0;
+      lastDraw = 0;
+      raf = requestAnimationFrame(frame);
+    };
+    wakeRef.current = ensureLoop;
+
+    const ro = new ResizeObserver(() => {
+      const w = st.clientWidth;
+      const dw = de.offsetWidth;
+      if (w > 0) {
+        geo.W = w;
+        geo.DW = dw;
+        lastDraw = 0;
+        ensureLoop();
+      }
+    });
+    ro.observe(st);
+
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) ensureLoop();
+    });
+    io.observe(st);
+
+    const onVis = () => {
+      if (!document.hidden) ensureLoop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    ensureLoop();
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+      wakeRef.current = null;
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
@@ -257,7 +334,10 @@ export function DateMan() {
     <div
       ref={stage}
       className="dateman"
-      onMouseEnter={() => (hover.current = true)}
+      onMouseEnter={() => {
+        hover.current = true;
+        wakeRef.current?.();
+      }}
       onMouseLeave={() => (hover.current = false)}
     >
       <span className="dateman-clip">
@@ -270,4 +350,4 @@ export function DateMan() {
       </svg>
     </div>
   );
-}
+});

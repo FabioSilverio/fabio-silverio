@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cvGrupos } from "../data/profile";
 
@@ -18,13 +18,18 @@ const FigmaMark = () => (
  * nome e cargo, período à direita e subitens com └. As linhas entram uma a uma,
  * saindo do desfoque, quando a seção aparece.
  */
-export function Curriculo() {
+export const Curriculo = memo(function Curriculo() {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !("IntersectionObserver" in window)) return setShown(true);
+    if (!el || !("IntersectionObserver" in window)) {
+      setShown(true);
+      setSettled(true);
+      return;
+    }
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -37,11 +42,17 @@ export function Curriculo() {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!shown || settled) return;
+    const id = window.setTimeout(() => setSettled(true), 1800);
+    return () => window.clearTimeout(id);
+  }, [shown, settled]);
+
   let i = 0;
   const next = () => ({ "--i": i++ }) as React.CSSProperties;
 
   return (
-    <section ref={ref} className={`bt-cv${shown ? " is-shown" : ""}`} id="curriculo" aria-label="Currículo de Fabio Silverio">
+    <section ref={ref} className={`bt-cv${shown ? " is-shown" : ""}${settled ? " is-settled" : ""}`} id="curriculo" aria-label="Currículo de Fabio Silverio">
       {cvGrupos.map((g) => (
         <div key={g.titulo} className="bt-group">
           <h2 className="bt-label" style={next()}>{g.titulo}</h2>
@@ -99,4 +110,4 @@ export function Curriculo() {
       ))}
     </section>
   );
-}
+});

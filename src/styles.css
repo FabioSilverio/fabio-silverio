@@ -331,6 +331,22 @@
   background-color: var(--frame-bg);
 }
 
+.detail-stack-img {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 420ms ease, transform 520ms var(--ease-spring);
+}
+
+.detail-stack-img.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.route-enter {
+  opacity: 0;
+  animation: fadeInSimple 160ms ease forwards;
+}
+
 .detail-embed {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -603,6 +619,23 @@ a.bt-name:hover .bt-arrow {
   filter: none;
 }
 
+.bt-cv.is-settled .bt-label,
+.bt-cv.is-settled .bt-item {
+  transition: none;
+}
+
+/* animações infinitas em camada própria, pausadas quando saem da tela */
+.logo-orbit-svg,
+.skills-marquee-track {
+  will-change: transform;
+}
+
+.logo-zone[data-offscreen="true"] .logo-orbit-svg,
+.skills-marquee-wrap[data-offscreen="true"] .skills-marquee-track {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
 @media (max-width: 760px) {
   .bt-cv {
     gap: 36px;
@@ -617,16 +650,36 @@ a.bt-name:hover .bt-arrow {
 
 @media (prefers-reduced-motion: reduce) {
   .bt-label,
-  .bt-item {
+  .bt-item,
+  .detail-stack-img,
+  .route-enter {
     opacity: 1;
     transform: none;
     filter: none;
     transition: none;
+    animation: none;
   }
 }
 
-/* gaveta do celular: só transform e opacity, em camada própria, sem transição de CSS brigando com a mola */
+/* gaveta do celular e barra do topo: isola o backdrop-filter para que o SVG não re-borre o fundo */
 @media (max-width: 960px) {
+  .mobile-topbar {
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .mobile-topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--overlay);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: none;
+  }
+
   .sidebar {
     will-change: transform;
     contain: layout paint;

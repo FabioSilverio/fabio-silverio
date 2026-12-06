@@ -1,5 +1,5 @@
-import { motion } from "motion/react";
-import { useState } from "react";
+import * as m from "motion/react-m";
+import { memo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useScrolled } from "../hooks/useScrolled";
 import { cvTotal, works, type Area } from "../data/profile";
@@ -31,7 +31,7 @@ const Arrow = () => (
 
 type Props = { onNavigate?: () => void; focusable?: boolean; inside?: boolean };
 
-export function SidebarContent({ onNavigate, focusable, inside }: Props) {
+export const SidebarContent = memo(function SidebarContent({ onNavigate, focusable, inside }: Props) {
   const navigate = useNavigate();
   const { pathname, search: currentSearch } = useLocation();
   const [active, setActive] = useState("inicio");
@@ -42,7 +42,12 @@ export function SidebarContent({ onNavigate, focusable, inside }: Props) {
   const focus = !!focusable && pathname.startsWith("/trabalhos/") && scrolled && !inside;
   const fade = {
     initial: false,
-    animate: { opacity: focus ? 0 : 1, x: focus ? -8 : 0, filter: focus ? "blur(6px)" : "blur(0px)" },
+    animate: {
+      opacity: focus ? 0 : 1,
+      x: focus ? -8 : 0,
+      filter: focus ? "blur(6px)" : "blur(0px)",
+      transitionEnd: { filter: focus ? "blur(6px)" : "none" },
+    },
     transition: { type: "spring" as const, stiffness: 300, damping: 32 },
     style: { pointerEvents: focus ? ("none" as const) : undefined },
   };
@@ -51,50 +56,59 @@ export function SidebarContent({ onNavigate, focusable, inside }: Props) {
     e.preventDefault();
     setActive(it.key);
     const search = it.area ? `?area=${it.area}` : it.key === "inicio" || pathname !== "/" ? "" : currentSearch;
+    const wasOnHome = pathname === "/";
     navigate({ pathname: "/", search, hash: it.hash ? `#${it.hash}` : "" });
-    if (!it.hash) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!it.hash && wasOnHome) window.scrollTo({ top: 0, behavior: "smooth" });
     onNavigate?.();
   };
+
+  const navBody = (
+    <>
+      <div className="sidebar-section-label">Portfólio</div>
+      <nav className="sidebar-nav">
+        {items.map((it) => (
+          <a
+            key={it.key}
+            href={`/${it.area ? `?area=${it.area}` : ""}${it.hash ? `#${it.hash}` : ""}`}
+            className={`sidebar-link${active === it.key && pathname === "/" ? " active" : ""}`}
+            onClick={go(it)}
+          >
+            {it.label} {it.count && <span className="count">{it.count}</span>}
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+
+  const linksBody = (
+    <>
+      <div className="sidebar-section-label">Links</div>
+      <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+        <span>behance.net/fasilverio</span>
+        <Arrow />
+      </a>
+      <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+        <span>pandoratecnologia.com.br</span>
+        <Arrow />
+      </a>
+      <a href="https://instagram.com/pandoratecnologia" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+        <span>@pandoratecnologia</span>
+        <Arrow />
+      </a>
+      <a href="https://instagram.com/faaretz" target="_blank" rel="noopener noreferrer" className="sidebar-external">
+        <span>@faaretz</span>
+        <Arrow />
+      </a>
+    </>
+  );
 
   return (
     <>
       <div className="sidebar-top">
         <Brand onNavigate={onNavigate} />
-        <motion.div {...fade}>
-          <div className="sidebar-section-label">Portfólio</div>
-          <nav className="sidebar-nav">
-            {items.map((it) => (
-              <a
-                key={it.key}
-                href={`/${it.area ? `?area=${it.area}` : ""}${it.hash ? `#${it.hash}` : ""}`}
-                className={`sidebar-link${active === it.key && pathname === "/" ? " active" : ""}`}
-                onClick={go(it)}
-              >
-                {it.label} {it.count && <span className="count">{it.count}</span>}
-              </a>
-            ))}
-          </nav>
-        </motion.div>
+        {focusable ? <m.div {...fade}>{navBody}</m.div> : <div>{navBody}</div>}
       </div>
-      <motion.div className="sidebar-bottom" {...fade}>
-        <div className="sidebar-section-label">Links</div>
-        <a href="https://www.behance.net/fasilverio" target="_blank" rel="noopener noreferrer" className="sidebar-external">
-          <span>behance.net/fasilverio</span>
-          <Arrow />
-        </a>
-        <a href="https://pandoratecnologia.com.br" target="_blank" rel="noopener noreferrer" className="sidebar-external">
-          <span>pandoratecnologia.com.br</span>
-          <Arrow />
-        </a>
-        <a href="https://instagram.com/pandoratecnologia" target="_blank" rel="noopener noreferrer" className="sidebar-external">
-          <span>@pandoratecnologia</span>
-          <Arrow />
-        </a>
-        <a href="https://instagram.com/faaretz" target="_blank" rel="noopener noreferrer" className="sidebar-external">
-          <span>@faaretz</span>
-          <Arrow />
-        </a>
-      </motion.div>
+      {focusable ? <m.div className="sidebar-bottom" {...fade}>{linksBody}</m.div> : <div className="sidebar-bottom">{linksBody}</div>}
     </>
   );
-}
+});

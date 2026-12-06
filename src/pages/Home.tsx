@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { memo, useEffect, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ChatZone } from "../components/Chat";
 import { Curriculo } from "../components/Curriculo";
 import { InstagramEmbed, SiteEmbed } from "../components/Embeds";
@@ -26,9 +26,9 @@ const pills: { key: Filter; label: string }[] = [
 const videoDesign = works.filter((w) => w.area === "video" || w.area === "design");
 const ai = works.filter((w) => w.area === "ai");
 
-export function Home({ chatReady }: { chatReady: boolean }) {
+export const Home = memo(function Home({ chatReady }: { chatReady: boolean }) {
   const [params, setParams] = useSearchParams();
-  const { hash } = useLocation();
+  const logoRef = useRef<HTMLElement>(null);
   const raw = params.get("area");
   const filter: Filter = raw === "video" || raw === "design" || raw === "behance" || raw === "ai" ? raw : "all";
   // os projetos do Behance também são design
@@ -36,17 +36,22 @@ export function Home({ chatReady }: { chatReady: boolean }) {
 
   const setFilter = (f: Filter) => setParams(f === "all" ? {} : { area: f }, { replace: true, preventScrollReset: true });
 
-  // links com âncora (sidebar, chat): rola até a seção
+  // pausa a rotação infinita dos anéis do logo quando ele sai da tela
   useEffect(() => {
-    if (!hash) return;
-    const id = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-    return () => window.clearTimeout(id);
-  }, [hash, raw]);
+    const el = logoRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) el.removeAttribute("data-offscreen");
+      else el.setAttribute("data-offscreen", "true");
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <ShellFrame home>
       {/* Logo Zone */}
-      <section className="logo-zone" aria-label="Logo Fabio Silverio">
+      <section ref={logoRef} className="logo-zone" aria-label="Logo Fabio Silverio">
         <div className="logo-stage">
           {/* metade de trás do anel: fica atrás da bola */}
           <svg className="logo-orbit-svg logo-orbit-svg--back" viewBox="0 0 306 306" aria-hidden="true">
@@ -59,7 +64,15 @@ export function Home({ chatReady }: { chatReady: boolean }) {
               <ellipse className="orbit-path" cx="153" cy="153" rx="142" ry="52" transform="rotate(-24 153 153)"></ellipse>
             </g>
           </svg>
-          <img src="/img/icone.png" alt="Logo iridescente Fabio Silverio" className="logo-orb" />
+          <img
+            src="/img/icone.png"
+            alt="Logo iridescente Fabio Silverio"
+            width={210}
+            height={210}
+            fetchPriority="high"
+            decoding="async"
+            className="logo-orb"
+          />
           {/* metade da frente do anel: passa por cima da bola */}
           <svg className="logo-orbit-svg" viewBox="0 0 306 306" aria-hidden="true">
             <defs>
@@ -183,4 +196,4 @@ export function Home({ chatReady }: { chatReady: boolean }) {
       </footer>
     </ShellFrame>
   );
-}
+});

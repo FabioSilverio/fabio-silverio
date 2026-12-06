@@ -89,6 +89,7 @@
       aspect-ratio: 16 / 9;
       border-radius: 8px;
       overflow: hidden;
+      contain: paint;
       position: relative;
       border: 1px solid var(--line-faint);
       background-color: var(--surface-1);
@@ -167,8 +168,11 @@
 
     .video-progress-fill {
       height: 100%;
-      width: 0%;
+      width: 100%;
       background-color: var(--accent-red);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
     }
 
     .project-card.is-playing .video-preview-badge {
@@ -196,6 +200,6 @@
     }
 
     @keyframes videoScrub {
-      0% { width: 0%; }
-      100% { width: 100%; }
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
     }

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { skills } from "../data/profile";
 import { answer, greeting } from "../lib/bot";
@@ -23,13 +23,12 @@ function tokenize(src: string): Token[] {
   return out;
 }
 
-const visibleLength = (src: string) => tokenize(src).reduce((n, t) => n + t.text.length, 0);
-
-function Rich({ src, budget }: { src: string; budget: number }) {
+function Rich({ tokens, budget }: { tokens: Token[]; budget: number }) {
   let left = budget;
   const nodes: ReactNode[] = [];
-  tokenize(src).forEach((t, i) => {
-    if (left <= 0) return;
+  for (let i = 0; i < tokens.length; i++) {
+    if (left <= 0) break;
+    const t = tokens[i];
     const text = t.text.slice(0, left);
     left -= t.text.length;
     if (t.kind === "br") nodes.push(<br key={i} />);
@@ -43,28 +42,43 @@ function Rich({ src, budget }: { src: string; budget: number }) {
         ),
       );
     else nodes.push(<Fragment key={i}>{text}</Fragment>);
-  });
+  }
   return <>{nodes}</>;
 }
 
 /** Resposta do bot aparecendo como se estivesse sendo digitada. */
-function Bubble({ msg, onDone }: { msg: Msg; onDone: (id: number) => void }) {
-  const total = visibleLength(msg.text);
+const Bubble = memo(function Bubble({ msg, onDone }: { msg: Msg; onDone: (id: number) => void }) {
+  const tokens = useMemo(() => tokenize(msg.text), [msg.text]);
+  const total = useMemo(() => tokens.reduce((n, t) => n + t.text.length, 0), [tokens]);
   const [shown, setShown] = useState(msg.done ? total : 0);
+
   useEffect(() => {
     if (shown >= total) {
       if (!msg.done) onDone(msg.id);
       return;
     }
-    const id = requestAnimationFrame(() => setShown((s) => Math.min(total, s + 2 + Math.floor(s / 120))));
-    return () => cancelAnimationFrame(id);
+    let last = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const dt = now - last;
+      if (dt < 28) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      last = now;
+      const frames = Math.max(1, Math.round(dt / 16.67));
+      setShown((s) => Math.min(total, s + (2 + Math.floor(s / 120)) * frames));
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
   }, [shown, total, msg.done, msg.id, onDone]);
+
   return (
     <div className={`chat-msg ${msg.role === "user" ? "chat-msg--user" : "chat-msg--bot"}`}>
-      <Rich src={msg.text} budget={shown} />
+      <Rich tokens={tokens} budget={shown} />
     </div>
   );
-}
+});
 
 const quick = [
   { label: "CURRÍCULO", ask: "Qual é o currículo do Fabio?" },
@@ -73,13 +87,28 @@ const quick = [
   { label: "CONTATO", ask: "Como entrar em contato?" },
 ];
 
-export function ChatZone({ start }: { start: boolean }) {
+const marqueeItems = [...skills, ...skills];
+
+export const ChatZone = memo(function ChatZone({ start }: { start: boolean }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(false);
   const [value, setValue] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const greeted = useRef(false);
+
+  // pausa o letreiro infinito quando ele sai da tela
+  useEffect(() => {
+    const el = marqueeRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) el.removeAttribute("data-offscreen");
+      else el.setAttribute("data-offscreen", "true");
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const botSay = useCallback((text: string, delay: number) => {
     setTyping(true);
@@ -99,16 +128,19 @@ export function ChatZone({ start }: { start: boolean }) {
   useEffect(() => {
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
-  });
+  }, [msgs, typing]);
 
   const onDone = useCallback((id: number) => setMsgs((m) => m.map((x) => (x.id === id ? { ...x, done: true } : x))), []);
 
-  const ask = (q: string) => {
-    const text = q.trim();
-    if (!text) return;
-    setMsgs((m) => [...m, { id: nextId.current++, role: "user", text, done: true }]);
-    botSay(answer(text).text, 260 + Math.random() * 240);
-  };
+  const ask = useCallback(
+    (q: string) => {
+      const text = q.trim();
+      if (!text) return;
+      setMsgs((m) => [...m, { id: nextId.current++, role: "user", text, done: true }]);
+      botSay(answer(text).text, 260 + Math.random() * 240);
+    },
+    [botSay],
+  );
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -120,9 +152,9 @@ export function ChatZone({ start }: { start: boolean }) {
 
   return (
     <section className="chatbot-zone" id="chatbot" aria-label="Habilidades e Assistente IA">
-      <div className="skills-marquee-wrap" aria-label="Habilidades e competências" data-swipe-ignore>
+      <div ref={marqueeRef} className="skills-marquee-wrap" aria-label="Habilidades e competências" data-swipe-ignore>
         <div className="skills-marquee-track">
-          {[...skills, ...skills].map((s, i) => (
+          {marqueeItems.map((s, i) => (
             <button key={i} className="cap-pill" onClick={() => ask(s)} tabIndex={i >= skills.length ? -1 : undefined} aria-hidden={i >= skills.length || undefined}>
               {s.toUpperCase()}
             </button>
@@ -176,4 +208,4 @@ export function ChatZone({ start }: { start: boolean }) {
       </div>
     </section>
   );
-}
+});

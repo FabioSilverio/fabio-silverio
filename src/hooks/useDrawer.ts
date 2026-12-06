@@ -20,6 +20,8 @@ export function useDrawer(enabled: boolean) {
   const settle = useCallback(
     (next: boolean, velocity = 0) => {
       openRef.current = next;
+      // destrava a rolagem imediatamente ao fechar para não bloquear âncoras durante a mola
+      if (!next) document.documentElement.style.overflow = "";
       const anim = animate(x, next ? 0 : -width.current, {
         type: "spring",
         stiffness: 620,
