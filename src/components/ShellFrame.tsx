@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useIsDesktop } from "../hooks/useMediaQuery";
 import { DateMan } from "./DateMan";
 
 type Theme = "light" | "dark";
@@ -36,6 +37,8 @@ const ThemeButton = () => (
 
 /** Moldura do design: wrapper, linhas desenhadas e cabeçalho com o bonequinho, a data e as pílulas. */
 export function ShellFrame({ children, home }: { children: ReactNode; home?: boolean }) {
+  // no celular o bonequinho mora na barra fixa do topo (App), não aqui
+  const isDesktop = useIsDesktop();
   return (
     <div className="page-wrapper" id={home ? "inicio" : undefined}>
       <div className="top-hairline"></div>
@@ -43,7 +46,7 @@ export function ShellFrame({ children, home }: { children: ReactNode; home?: boo
         <div className="shell-rule-left"></div>
         <div className="shell-rule-right"></div>
         <header className="shell-header">
-          <DateMan />
+          {isDesktop && <DateMan />}
           <nav className="shell-pills" aria-label="Atalhos">
             <Link to="/#curriculo" className="pill-btn">Currículo</Link>
             <Link to="/#trabalhos" className="pill-btn">Trabalhos</Link>

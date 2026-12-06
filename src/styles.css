@@ -462,24 +462,26 @@
   animation-duration: 380ms;
 }
 
-@media (max-width: 760px) {
+/* abaixo de 961px a sidebar vira gaveta: o bonequinho vai para a barra fixa do topo */
+@media (max-width: 960px) {
   .shell-header {
-    flex-direction: column;
-    height: auto;
-    gap: 0;
-    padding-top: 18px;
-  }
-
-  .shell-pills {
-    order: -1;
-    align-self: stretch;
-    justify-content: flex-end;
+    border-bottom: 0;
     margin-bottom: 0;
   }
 
-  .dateman {
-    flex: none;
-    height: 52px;
+  .shell-pills {
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  .mobile-topbar .dateman {
+    align-self: stretch;
+    margin-left: 16px;
+  }
+
+  /* a data fica na mesma altura do nome, no centro da barra */
+  .mobile-topbar .dateman-clip {
+    bottom: 18px;
   }
 }
 

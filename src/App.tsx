@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { DateMan } from "./components/DateMan";
 import { Brand } from "./components/Brand";
 import { SidebarContent } from "./components/Sidebar";
 import { useDrawer } from "./hooks/useDrawer";
@@ -60,13 +61,8 @@ export default function App() {
         <>
           <div className="mobile-topbar">
             <Brand compact />
-            <button className="menu-toggle" aria-label="Abrir menu" onClick={() => (drawer.open ? drawer.close() : drawer.peekOpen())}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="4" y1="7" x2="20" y2="7"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
-                <line x1="4" y1="17" x2="20" y2="17"></line>
-              </svg>
-            </button>
+            {/* o bonequinho e a data ficam na barra do topo; o menu abre deslizando da borda esquerda */}
+            <DateMan />
           </div>
           <motion.div className="drawer-backdrop open" style={{ opacity: backdrop, pointerEvents: drawer.open ? "auto" : "none" }} onClick={drawer.close} aria-hidden />
         </>
