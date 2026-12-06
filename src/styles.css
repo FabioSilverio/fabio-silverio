@@ -367,8 +367,11 @@
 .shell-pills {
   display: flex;
   align-items: center;
+  align-self: flex-end;
   gap: 8px;
   flex-shrink: 0;
+  /* o centro das pílulas fica na mesma altura do centro da data */
+  margin-bottom: 6px;
 }
 
 .dateman {
@@ -469,7 +472,9 @@
 
   .shell-pills {
     order: -1;
+    align-self: stretch;
     justify-content: flex-end;
+    margin-bottom: 0;
   }
 
   .dateman {
