@@ -16,11 +16,12 @@ type Pose = {
   ls: number; le: number; // braço de trás: ombro e cotovelo
   rs: number; re: number; // braço da frente
   sit: number; // 0 em pé, 1 sentado na linha
+  look: number; // 1 olha para frente, -1 olha para trás (só o olho e a cabeça, o corpo não vira)
 };
 
 const TH = 8.6, SH = 8.6, TO = 11.5, UA = 6.3, FA = 6.3, HR = 4.1;
 const rad = Math.PI / 180;
-const KEYS = Object.keys({ torso: 0, head: 0, lh: 0, lk: 0, rh: 0, rk: 0, ls: 0, le: 0, rs: 0, re: 0, sit: 0 }) as (keyof Pose)[];
+const KEYS = Object.keys({ torso: 0, head: 0, lh: 0, lk: 0, rh: 0, rk: 0, ls: 0, le: 0, rs: 0, re: 0, sit: 0, look: 0 }) as (keyof Pose)[];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -30,13 +31,22 @@ const mix = (a: Pose, b: Pose, t: number) => {
   return o;
 };
 
-const STAND: Pose = { torso: 0, head: 0, lh: 4, lk: 2, rh: -4, rk: 2, ls: -6, le: 10, rs: 6, re: 10, sit: 0 };
+const STAND: Pose = { torso: 0, head: 0, lh: 4, lk: 2, rh: -4, rk: 2, ls: -6, le: 10, rs: 6, re: 10, sit: 0, look: 1 };
 
 const stand = (t: number): Pose => ({ ...STAND, torso: Math.sin(t / 700) * 1.2, ls: -6 + Math.sin(t / 700) * 2, rs: 6 - Math.sin(t / 700) * 2 });
 
+/** De vez em quando olha para trás: o olho atravessa a cabeça e volta, sem espelhar o corpo. */
+const lookBack = (t: number) => {
+  const c = t % 9000;
+  if (c < 7400) return 1;
+  if (c < 7700) return lerp(1, -1, ease((c - 7400) / 300));
+  if (c < 8700) return -1;
+  return lerp(-1, 1, ease((c - 8700) / 300));
+};
+
 const sit = (t: number, calm = 1): Pose => ({
   torso: -4,
-  head: Math.sin(t / 1300) * 4,
+  head: Math.sin(t / 1300) * 4 - (1 - lookBack(t)) * 4,
   lh: 84,
   lk: 82 + Math.sin(t / 260) * 16 * calm,
   rh: 88,
@@ -46,6 +56,7 @@ const sit = (t: number, calm = 1): Pose => ({
   rs: -24,
   re: 6,
   sit: 1,
+  look: lookBack(t),
 });
 
 const walk = (ph: number, extra?: Partial<Pose>): Pose => ({
@@ -60,6 +71,7 @@ const walk = (ph: number, extra?: Partial<Pose>): Pose => ({
   rs: 22 * Math.sin(ph),
   re: 18,
   sit: 0,
+  look: 1,
   ...extra,
 });
 
@@ -81,10 +93,10 @@ const walkDur = (px: number) => Math.max(320, Math.abs(px) * 26);
 
 function script(g: Geo): Seg[] {
   return [
-    { dur: 1000, dir: -1, x: start, pose: (t) => stand(t), date: "hidden" },
-    { dur: 650, dir: 1, x: start, pose: (t) => ({ ...stand(t), head: -6 }), date: "hidden" },
-    { dur: 450, dir: -1, x: start, pose: (t) => stand(t), date: "hidden" },
-    { dur: 3200, dir: -1, x: start, pose: (t, _p, u) => sit(t, u < 0.2 ? 0 : 1), date: "hidden" },
+    { dur: 1000, dir: 1, x: start, pose: (t) => ({ ...stand(t), look: -1, head: -6 }), date: "hidden" },
+    { dur: 650, dir: 1, x: start, pose: (t) => ({ ...stand(t), head: 6 }), date: "hidden" },
+    { dur: 450, dir: 1, x: start, pose: (t) => ({ ...stand(t), look: -1 }), date: "hidden" },
+    { dur: 3200, dir: 1, x: start, pose: (t, _p, u) => ({ ...sit(t, u < 0.2 ? 0 : 1), look: 1 }), date: "hidden" },
     { dur: 600, dir: 1, x: start, pose: (t) => stand(t), date: "hidden" },
     { dur: walkDur(edge(g) - start(g)), dir: 1, from: start, to: edge, pose: (_t, ph) => walk(ph), date: "hidden" },
     { dur: 520, dir: 1, x: edge, pose: () => ({ ...STAND, torso: 22, ls: 92, le: -6, rs: 98, re: -6, lh: 10, rh: -14, lk: 14, rk: 4 }), date: "hidden" },
@@ -102,7 +114,7 @@ function script(g: Geo): Seg[] {
     // parado: sentado do lado da data, olhando para trás de vez em quando
     {
       dur: Infinity,
-      dir: (t) => (t % 9000 > 7400 ? -1 : 1),
+      dir: 1,
       x: beside,
       pose: (t) => sit(t),
       date: "rest",
@@ -181,7 +193,7 @@ export function DateMan() {
       });
       head.current?.setAttribute("cx", String(hc[0]));
       head.current?.setAttribute("cy", String(hc[1]));
-      eye.current?.setAttribute("cx", String(hc[0] + 1.5 * d));
+      eye.current?.setAttribute("cx", String(hc[0] + 1.5 * d * p.look));
       eye.current?.setAttribute("cy", String(hc[1] - 0.4));
     };
 
