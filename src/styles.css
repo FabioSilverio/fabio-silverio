@@ -374,10 +374,25 @@
 
 /* ================= CABEÇALHO: linha, bonequinho e data (estilo Benji Taylor) ================= */
 .shell-header {
+  position: relative;
+  z-index: 2;
   align-items: stretch;
   gap: 20px;
-  border-bottom: 1px solid var(--line-main);
+  border-bottom: 0;
   margin-bottom: 8px;
+}
+
+@media (min-width: 961px) {
+  .top-hairline {
+    top: 96px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .shell-rule-left,
+  .shell-rule-right {
+    top: 80px;
+  }
 }
 
 .shell-pills {
@@ -503,12 +518,21 @@
 
 /* ================= CURRÍCULO EM LISTA (estilo Benji Taylor) ================= */
 .bt-cv {
+  width: 100%;
   max-width: 720px;
   margin: 8px auto 88px;
   display: flex;
   flex-direction: column;
   gap: 44px;
   scroll-margin-top: 90px;
+  text-align: left;
+}
+
+@media (min-width: 961px) {
+  .bt-cv {
+    margin-left: 0;
+    margin-right: auto;
+  }
 }
 
 .bt-group {
